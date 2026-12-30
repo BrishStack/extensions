@@ -27,6 +27,8 @@ test('sees a short word that is being typed', () => {
     ['return bs|', 'bs'],
     ['export default bsc|', 'bsc'],
     ['<div>bsform|</div>', 'bsform'],
+    ['routes: [bsrt|]', 'bsrt'],
+    ['bsrouter|', 'bsrouter'],
   ] as const)
     assert.equal(typed(text), word, text);
 });
@@ -80,7 +82,7 @@ test('has a word of its own for each block', () => {
   const short = words('typescriptreact', 'X').map((each) => each.short);
   assert.equal(
     short.toSorted().join(' '),
-    'bsc bsce bscl bscp bsctx bse bsf bsform bsm bsmo bsr bss bssend bssh bsst bssw',
+    'bsc bsce bscl bscp bsctx bse bsf bsform bslink bsm bsmo bsr bsrouter bsrt bss bssend bssh bsst bssw',
   );
   assert.equal(new Set(all).size, all.length);
   for (const word of ['bs-card', 'bs-sign-in', 'bs-dialog-primitive', 'bs-signal']) assert.ok(all.includes(word), word);
@@ -100,6 +102,8 @@ test('writes right code, for files with JSX and without', async () => {
   const code = (language: string, short: string) =>
     words(language, 'OrderList').find((each) => each.short === short)?.code;
   assert.equal(code('typescript', 'bsf'), undefined);
+  assert.equal(code('typescript', 'bslink'), undefined);
+  assert.match(code('typescript', 'bsrt') ?? '', /^route\('\/\$1', \{ view:/);
   assert.match(code('typescriptreact', 'bsce') ?? '', /^export default function \$\{1:OrderList\}\(\)/);
   assert.match(code('javascript', 'bsc') ?? '', /return html`/);
   assert.match(code('typescript', 'bssend') ?? '', /SubmitEvent/);
@@ -110,6 +114,7 @@ test('writes right code, for files with JSX and without', async () => {
   );
 });
 
+// Those of `router` are only seen by the test in VS Code: it is not installed here.
 test('takes only names that js has', async () => {
   const has: Record<string, object> = {
     '@brishstack/js': await import('@brishstack/js'),
@@ -119,7 +124,7 @@ test('takes only names that js has', async () => {
   };
   for (const language of ['typescriptreact', 'javascript'])
     for (const { imports } of words(language, 'X'))
-      for (const { source, names } of imports)
+      for (const { source, names } of imports.filter(({ source }) => source !== '@brishstack/router'))
         for (const { name, type } of names) if (!type) assert.ok(name in (has[source] ?? {}), `${source} ${name}`);
 });
 

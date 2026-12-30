@@ -89,6 +89,8 @@ Type one in a JavaScript or TypeScript file and press Tab. The code is written o
 | `bsmo`, `bscl` | `onMount`, `onCleanup` |
 | `bsctx` | a context, with its provider and a function to read it * |
 | `bsf`, `bssh`, `bssw` | `For`, `Show`, `Switch` with `Match` * |
+| `bsrouter`, `bsrt` | a router with its first page, and one route, when the project has `@brishstack/router` |
+| `bslink` | a link to a page, for the same projects * |
 | `bsform`, `bssend` | a form *, and the function that reads it |
 
 \* In files with JSX: `.jsx` and `.tsx`. In `.js` and `.ts` files a component has an `html` template.

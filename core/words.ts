@@ -50,6 +50,7 @@ export function words(language: string, name: string): Word[] {
     { source, names: names.map((each) => ({ name: each, local: each })) },
   ];
   const js = (...names: string[]) => from('@brishstack/js', ...names);
+  const router = (...names: string[]) => from('@brishstack/router', ...names);
   const withChildren = (...names: string[]): Needed[] => {
     const value = js(...names);
     return typed ? value.map((each) => ({ ...each, names: [...each.names, RENDERABLE] })) : value;
@@ -87,6 +88,14 @@ export function words(language: string, name: string): Word[] {
       'Many values, with levels',
       'const [${1:state}, ${2:setState}] = store({ ${3:items: []} });',
       from('@brishstack/store', 'store'),
+    ),
+    make('bsrt', 'route', 'An address and its page', "route('/$1', { view: ${2:Page} })", router('route')),
+    make(
+      'bsrouter',
+      'router',
+      'All addresses of an app',
+      "export const ${1:router} = createRouter({\n  routes: [\n    route('/', { view: ${2:Home} }),$0\n  ],\n});",
+      router('createRouter', 'route'),
     ),
     make('bsmo', 'mount', 'Runs when the component is on the page', 'onMount(() => {\n  $0\n});', js('onMount')),
     make('bscl', 'cleanup', 'Runs when the component leaves', 'onCleanup(() => {\n  $0\n});', js('onCleanup')),
@@ -138,6 +147,7 @@ export function words(language: string, name: string): Word[] {
       '<Switch fallback={<p>${1:None}</p>}>\n  <Match when={${2:first}()}>\n    <p>${3:First}</p>\n  </Match>\n  <Match when={${4:second}()}>\n    <p>${5:Second}</p>\n  </Match>\n</Switch>',
       js('Match', 'Switch'),
     ),
+    make('bslink', 'route-link', 'A link to a page', '<Link to="/$1">${2:Text}</Link>', router('Link')),
     make(
       'bsform',
       'form-plain',

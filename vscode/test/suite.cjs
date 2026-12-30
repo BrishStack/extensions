@@ -167,6 +167,25 @@ const tests = {
     assert.ok(again.includes("import { For } from '@brishstack/js';"), again);
     assert.ok(again.includes('    <For each={items()}>{(item) => <li>{item}</li>}</For>'), again);
     await ask('workbench.action.files.revert');
+    const link = await write('bslink');
+    assert.ok(link.includes("import { Link } from '@brishstack/router';"), link);
+    assert.ok(link.includes('    <Link to="/">Text</Link>'), link);
+    await ask('workbench.action.files.revert');
+    // The project has no store.
+    await ask('type', { text: 'bss' });
+    assert.ok(!(await labels(document, 'bss')).includes('bsst'));
+    await ask('workbench.action.files.revert');
+    const { document: routes } = await open('project/src/shop/routes.tsx');
+    const place = after(routes, "'About us' }),");
+    vscode.window.activeTextEditor.selection = new vscode.Selection(place, place);
+    await ask('type', { text: ' bsrt' });
+    await ask('editor.action.triggerSuggest');
+    await new Promise((done) => setTimeout(done, 700));
+    await ask('acceptSelectedSuggestion');
+    await until('a route', () => routes.getText().includes("'About us' }), route('/', { view: Page })"));
+    assert.equal(routes.getText().match(/^import/gm).length, 2, 'what is imported is not imported again');
+    await ask('workbench.action.files.revert');
+    await open('project/src/page.tsx');
     assert.ok(!(await labels(document, '<Card')).some((label) => String(label).startsWith('bs-')));
   },
 

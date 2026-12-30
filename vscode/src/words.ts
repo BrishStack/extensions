@@ -37,7 +37,15 @@ export function startWords(findProject: FindProject): vscode.Disposable {
         const first = typed === 'bs';
         const long = typed.startsWith('bs-');
         const ofJs = (project.js ? words(document.languageId, nameOf(document.uri.fsPath)) : [])
-          .filter(({ short }) => (long || short.startsWith(typed)) && (short !== 'bsst' || project.store))
+          .filter(
+            ({ short, imports }) =>
+              (long || short.startsWith(typed)) &&
+              imports.every(
+                ({ source }) =>
+                  (source !== '@brishstack/store' || project.store) &&
+                  (source !== '@brishstack/router' || project.router),
+              ),
+          )
           .map(({ word, short, about, code, imports }) => {
             const edits = importsFor(text, start, imports, true);
             const item = make(long ? word : short, long ? `${about} (${short})` : about);
