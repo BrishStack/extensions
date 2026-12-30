@@ -1,7 +1,7 @@
 {
   "name": "brishstack",
   "displayName": "BrishStack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "preview": true,
   "description": "BrishStack inside your editor: suggestions, previews, checks and quick fixes for the BrishStack libraries that your project uses.",
   "publisher": "brishstack",
