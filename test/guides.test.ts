@@ -213,7 +213,7 @@ test('has a guide for every component, and each example is right code', async ()
     );
   }
   assert.ok(fitted > 60, `${fitted}`);
-  const roots = readFileSync(new URL('../../primitives/src/index.ts', import.meta.url), 'utf8');
+  const roots = readFileSync(new URL('../../primitives/src/libraries/brishstack/index.ts', import.meta.url), 'utf8');
   for (const [, list] of roots.matchAll(/^export \{([^}]*)\}/gm))
     for (const name of (list as string).split(',').map((each) => each.trim())) {
       // A type, or a small function such as `today`.
@@ -225,7 +225,7 @@ test('has a guide for every component, and each example is right code', async ()
       );
     }
   for (const from of ['ui', 'primitives'] as const) {
-    const index = readFileSync(new URL(`../../${from}/src/index.ts`, import.meta.url), 'utf8');
+    const index = readFileSync(new URL(`../../${from}/src/libraries/brishstack/index.ts`, import.meta.url), 'utf8');
     for (const [, slug] of index.matchAll(/from '\.\/([\w-]+)\/index\.js'/g)) {
       if (['theme', 'theme-scope', 'internal'].includes(slug as string)) continue;
       assert.ok(existsSync(new URL(`../../${from}/docs/${slug}.md`, import.meta.url)), `${from}/${slug}`);
