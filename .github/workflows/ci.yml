@@ -2,7 +2,8 @@ name: CI
 
 # The guides are read from `ui`, `primitives` and `docs`. `css`, `icons` and `js` are not on npm yet, so they are read and
 # built beside this repository too: take that away when they are.
-# Until those are public it can only fail, so it runs by hand and before a release only. Then add again:
+# Until those are public it can only fail, so it runs by hand and before a release only, and
+# quick.yml checks each push. Then take that file away and add again:
 #   pull_request:
 #   push:
 #     branches: [main]
