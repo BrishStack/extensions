@@ -20,7 +20,7 @@ What it does for each library is in [its guide](vscode/README.md#what-it-does).
 
 ## Work on it
 
-The packages `css`, `icons` and `js` are read from the folders beside this one, such as `../css`. Build those first.
+The packages `css`, `icons` and `js` are read from the folders beside this one, such as `../css`. Build those first. The guides of components and the blocks are read from `../ui`, `../primitives` and `../docs`, which need no build.
 It needs the newest long-term version of Node.js, which is 26.
 
 ```sh

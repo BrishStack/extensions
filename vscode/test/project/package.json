@@ -3,6 +3,9 @@
   "private": true,
   "dependencies": {
     "@brishstack/css": "*",
-    "@brishstack/icons": "*", "@brishstack/web": "*"
+    "@brishstack/icons": "*",
+    "@brishstack/primitives": "*",
+    "@brishstack/ui": "*",
+    "@brishstack/web": "*"
   }
 }

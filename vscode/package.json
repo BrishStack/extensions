@@ -68,6 +68,11 @@
         "command": "brishstack.sortClasses",
         "title": "Sort Classes",
         "category": "BrishStack"
+      },
+      {
+        "command": "brishstack.insertBlock",
+        "title": "Insert a Block",
+        "category": "BrishStack"
       }
     ],
     "configuration": {
@@ -107,6 +112,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Suggestions and mistakes inside the `html` templates of `@brishstack/web`. The colours stay, as VS Code itself draws them."
+        },
+        "brishstack.ui.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show the guide of a component of `@brishstack/ui` or `@brishstack/primitives` when pointing at it."
         }
       }
     },

@@ -13,7 +13,7 @@ One extension for all of them. It looks at your `package.json` and turns on only
 | `css` | Class suggestions, the CSS of a class, colours, misspelt classes, sorting | works now |
 | `icons` | Pictures of icons | works now |
 | `js` | Colours, suggestions and mistakes inside `html` templates | works now |
-| `ui`, `primitives` | Guides when you point at a component, and ready blocks to insert | planned |
+| `ui`, `primitives` | Guides when you point at a component, and ready blocks to insert | works now |
 | `router`, `press` | From a link to its page, and help with page settings | planned |
 
 What your editor already knows from TypeScript, such as the props of a component, is not done twice.
@@ -48,11 +48,22 @@ Inside `` html`…` ``, for projects of `js` without JSX:
 
 ![A template in the colours of HTML, a line under a value in a wrong place, and onClick in the list](images/template.png)
 
+### Components: `@brishstack/ui` and `@brishstack/primitives`
+
+- **What a component is for**, in one sentence, with a link to its guide, when you point at its name.
+- **Insert a Block**, a command. Choose a part of a page, a layout or a component. It goes in where the cursor is, with the imports it needs. One that has code of its own around the markup, or whose names already mean something else in your file, opens in a new TSX file instead.
+
+![The name Button with a sentence about it and a link to its guide](images/guide.png)
+
+![The list of blocks: Sign in, A table with filters, Settings and more](images/blocks.png)
+
 ## Where it works
 
 Classes and icons: in HTML, JavaScript, TypeScript, JSX, Vue, Svelte, Astro, PHP and Blade, in `class="…"`, `className={…}`, `bx(…)` and `variants(…)`.
 
 Templates: in JavaScript and TypeScript. The colours are in every `html`, `svg` and `mathml` template, whichever package it is from. While a tag in a template is not closed yet, they may be wrong below it, and also after a `<script>` or `<style>` that is on one line with the end of its template.
+
+Components: in JavaScript and TypeScript.
 
 ## Settings
 
@@ -64,6 +75,7 @@ Each part can be switched off.
 | `brishstack.css.colors` | on | the squares |
 | `brishstack.css.mistakes` | on | the lines under misspelt classes |
 | `brishstack.icons.enable` | on | the pictures |
+| `brishstack.ui.enable` | on | the sentence and the link to the guide |
 | `brishstack.js.enable` | on | the list and the lines in templates. The colours stay |
 
 ## Private

@@ -5,4 +5,5 @@
 !LICENSE
 !icon.png
 !dist/*.js
+!dist/guides.json
 !syntaxes/*.json

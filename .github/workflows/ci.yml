@@ -1,7 +1,7 @@
 name: CI
 
-# `css`, `icons` and `js` are not on npm yet, so they are read and built beside this repository.
-# Take that step away when they are.
+# The guides are read from `ui`, `primitives` and `docs`. `css`, `icons` and `js` are not on npm yet, so they are read and
+# built beside this repository too: take that away when they are.
 on:
   pull_request:
   workflow_call:
@@ -30,8 +30,11 @@ jobs:
           cache: npm
       - name: Read and build the BrishStack packages beside this repository
         run: |
-          for repo in js css icons; do
+          for repo in js css icons ui primitives docs; do
             git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+          done
+          # Of the others only the guides are read.
+          for repo in js css icons; do
             (cd "../$repo" && npm ci && npm run build)
           done
       - run: npm ci

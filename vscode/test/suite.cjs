@@ -110,6 +110,39 @@ const tests = {
     );
   },
 
+  async 'links a component to its guide'() {
+    const { document } = await open('project/src/page.tsx');
+    assert.match(
+      await hover(document, '<Card.Ro'),
+      /A box around one subject.* \[Guide of Card\]\(https:\/\/ui\.brishstack\.com\/docs\/card\)/,
+    );
+    assert.doesNotMatch(await hover(document, 'Root>Ca'), /Guide of/);
+  },
+
+  async 'inserts a block with its imports, in one step'() {
+    const editor = await open('project/src/page.tsx');
+    const { document } = editor;
+    const before = document.getText();
+    const place = after(document, '</Card.Root>\n');
+    editor.selection = new vscode.Selection(place, place);
+    await vscode.commands.executeCommand('type', { text: '    ' });
+    await ask('brishstack.insertBlock', 'ui/badge');
+    const text = document.getText();
+    assert.match(text, /card';\nimport \{ Badge \} from '@brishstack\/ui\/badge';/);
+    assert.match(text, /<\/Card\.Root>\n {4}<[\s\S]*<Badge/);
+    await ask('undo');
+    assert.equal(document.getText().replace(/^ {4}$/m, ''), before);
+    await ask('workbench.action.files.revert');
+
+    // With a state of its own it is a file of its own.
+    await ask('brishstack.insertBlock', 'blocks/sign-in');
+    const own = vscode.window.activeTextEditor.document;
+    assert.deepEqual([own.isUntitled, own.languageId], [true, 'typescriptreact']);
+    assert.match(own.getText(), /const signIn = async/);
+    assert.equal(document.getText(), before);
+    await ask('workbench.action.revertAndCloseActiveEditor');
+  },
+
   async 'sorts on command only'() {
     const editor = await open('project/src/page.html');
     await ask('brishstack.sortClasses');

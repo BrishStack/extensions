@@ -3,17 +3,20 @@ import { test } from 'node:test';
 import { isStylesheet, join, nearest, usesOf } from '../core/project.ts';
 
 test('reads from package.json which of our packages a project has', () => {
-  const none = { css: false, icons: false, js: false, tailwind: false };
+  const none = { css: false, icons: false, js: false, ui: false, primitives: false, tailwind: false };
   assert.deepEqual(usesOf('{"dependencies":{"@brishstack/css":"1"},"devDependencies":{"tailwindcss":"4"}}'), {
     css: true,
     icons: false,
     js: false,
+    ui: false,
+    primitives: false,
     tailwind: true,
   });
   assert.deepEqual(usesOf('{"name":"@brishstack/icons"}'), { ...none, icons: true });
   assert.equal(usesOf('{"dependencies":{"@brishstack/web":"1"}}').js, true);
+  assert.equal(join(usesOf('{"dependencies":{"@brishstack/primitives":"1"}}'), '/w', null)?.primitives, true);
   // ui brings css with it.
-  assert.deepEqual(usesOf('{"dependencies":{"@brishstack/ui":"1"}}'), { ...none, css: true });
+  assert.deepEqual(usesOf('{"dependencies":{"@brishstack/ui":"1"}}'), { ...none, css: true, ui: true });
   for (const wrong of ['', '{', '[]', 'null', '{"dependencies":null}']) assert.deepEqual(usesOf(wrong), none);
 });
 
@@ -26,14 +29,25 @@ test('knows a stylesheet that starts our css', () => {
 });
 
 test('joins what a package has with what the folder above it has', () => {
-  const all = { css: false, icons: false, js: false, tailwind: false };
+  const all = { css: false, icons: false, js: false, ui: false, primitives: false, tailwind: false };
   const root = join({ ...all, css: true, tailwind: true }, '/w', null);
-  assert.deepEqual(root, { css: true, icons: false, js: false, tailwind: true, folder: '/w', near: '/w' });
+  assert.deepEqual(root, {
+    css: true,
+    icons: false,
+    js: false,
+    ui: false,
+    primitives: false,
+    tailwind: true,
+    folder: '/w',
+    near: '/w',
+  });
   // The stylesheets are where css is, the icons are installed near the file.
   assert.deepEqual(join({ ...all, icons: true }, '/w/web', root), {
     css: true,
     icons: true,
     js: false,
+    ui: false,
+    primitives: false,
     tailwind: true,
     folder: '/w',
     near: '/w/web',

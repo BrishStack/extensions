@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node", "vscode"]
   },
-  "include": ["core", "test", "vscode/src"]
+  "include": ["core", "test", "vscode/src", "vscode/*.mts"]
 }

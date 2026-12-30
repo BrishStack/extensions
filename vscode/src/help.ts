@@ -9,6 +9,7 @@ import { createHelp, type Help } from '../../core/help.ts';
 import { createIcons, type Icons, picture, type Variant } from '../../core/icons.ts';
 import { isStylesheet, nearest, type Project } from '../../core/project.ts';
 import { mistakesIn, type TemplateMistake } from '../../core/templates.ts';
+import { insertBlock as insert, startGuides } from './guides.ts';
 import { LONG, read } from './read.ts';
 import { startTemplates } from './templates.ts';
 
@@ -260,6 +261,7 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     }),
     ...startTemplates(find),
+    startGuides(context, find),
     mistakes,
     square,
     watcher,
@@ -279,6 +281,16 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
 
 /** What is known of the projects may not be right any more. */
 export const refresh = (): void => refreshAll();
+
+export const usesUi = (document: vscode.TextDocument): boolean => {
+  const project = findProject(document);
+  return !!(project?.ui || project?.primitives);
+};
+
+export const insertBlock = async (editor: vscode.TextEditor, named?: unknown): Promise<void> => {
+  const project = findProject(editor.document);
+  if (project) await insert(editor, project, named);
+};
 
 /** Sorts the lists that are selected, or all of the file when nothing is. */
 export async function sortClasses(editor: vscode.TextEditor): Promise<void> {

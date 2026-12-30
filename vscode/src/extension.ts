@@ -51,6 +51,13 @@ export function activate(context: vscode.ExtensionContext): void {
       const editor = vscode.window.activeTextEditor;
       if (editor && help) return help.sortClasses(editor);
     }),
+    vscode.commands.registerCommand('brishstack.insertBlock', (named?: unknown) => {
+      const editor = vscode.window.activeTextEditor;
+      if (editor && help?.usesUi(editor.document)) return help.insertBlock(editor, named);
+      vscode.window.showInformationMessage(
+        'Open a file of a project that uses @brishstack/ui or @brishstack/primitives.',
+      );
+    }),
   );
   start();
 }
