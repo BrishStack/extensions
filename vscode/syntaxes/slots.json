@@ -1,0 +1,8 @@
+{
+  "scopeName": "inline.brishstack.slot",
+  "injectionSelector": "L:meta.embedded.block.html.brishstack -comment",
+  "patterns": [
+    { "match": "\\\\[`$\\\\]", "name": "constant.character.escape.js" },
+    { "include": "source.ts#template-substitution-element" }
+  ]
+}

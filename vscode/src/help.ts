@@ -8,13 +8,13 @@ import { toHex } from '../../core/color.ts';
 import { createHelp, type Help } from '../../core/help.ts';
 import { createIcons, type Icons, picture, type Variant } from '../../core/icons.ts';
 import { isStylesheet, nearest, type Project } from '../../core/project.ts';
-import { read } from './read.ts';
+import { mistakesIn, type TemplateMistake } from '../../core/templates.ts';
+import { LONG, read } from './read.ts';
+import { startTemplates } from './templates.ts';
 
-type FindProject = (document: vscode.TextDocument) => Project | null;
+export type FindProject = (document: vscode.TextDocument) => Project | null;
 
 const STYLES = new Set('.css .scss .sass .less .pcss'.split(' '));
-/** A longer page was made by a program, not by hand. */
-const LONG = 500_000;
 const WAIT = 250;
 
 let findProject: FindProject = () => null;
@@ -202,7 +202,9 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
     const { document } = editor;
     const text = document.getText();
     const help = helpFor(document);
-    const found = help && setting(document, 'css.mistakes') ? help.mistakes(text) : [];
+    const found: TemplateMistake[] = help && setting(document, 'css.mistakes') ? help.mistakes(text) : [];
+    if (text.length <= LONG && findProject(document)?.js && setting(document, 'js.enable'))
+      found.push(...mistakesIn(text));
     mistakes.set(
       document.uri,
       found.map(({ start, end, message }) => {
@@ -257,6 +259,7 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
     vscode.languages.registerCodeActionsProvider(selector, fixes, {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     }),
+    ...startTemplates(find),
     mistakes,
     square,
     watcher,

@@ -102,8 +102,41 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show pictures of icons in projects that use `@brishstack/icons`."
+        },
+        "brishstack.js.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Suggestions and mistakes inside the `html` templates of `@brishstack/web`. The colours stay, as VS Code itself draws them."
         }
       }
-    }
+    },
+    "grammars": [
+      {
+        "scopeName": "inline.brishstack.html",
+        "path": "./syntaxes/templates.json",
+        "injectTo": [
+          "source.js",
+          "source.js.jsx",
+          "source.jsx",
+          "source.ts",
+          "source.tsx"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.html.brishstack": "html",
+          "meta.template.expression.ts": "typescript"
+        }
+      },
+      {
+        "scopeName": "inline.brishstack.slot",
+        "path": "./syntaxes/slots.json",
+        "injectTo": [
+          "source.js",
+          "source.js.jsx",
+          "source.jsx",
+          "source.ts",
+          "source.tsx"
+        ]
+      }
+    ]
   }
 }

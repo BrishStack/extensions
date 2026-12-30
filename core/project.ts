@@ -3,6 +3,7 @@
 export interface Uses {
   css: boolean;
   icons: boolean;
+  js: boolean;
   tailwind: boolean;
 }
 
@@ -19,6 +20,7 @@ export function usesOf(packageJson: string): Uses {
   return {
     css: names.has('@brishstack/css') || names.has('@brishstack/ui'),
     icons: names.has('@brishstack/icons'),
+    js: names.has('@brishstack/web'),
     tailwind: names.has('tailwindcss'),
   };
 }
@@ -32,10 +34,11 @@ export interface Project extends Uses {
 
 /** What a folder has, with what the folders above it have. */
 export function join(uses: Uses | null, folder: string, above: Project | null): Project | null {
-  if (!uses || !(uses.css || uses.icons)) return above;
+  if (!uses || !(uses.css || uses.icons || uses.js)) return above;
   return {
     css: uses.css || !!above?.css,
     icons: uses.icons || !!above?.icons,
+    js: uses.js || !!above?.js,
     tailwind: uses.tailwind || !!above?.tailwind,
     folder: !uses.css && above?.css ? above.folder : folder,
     near: folder,

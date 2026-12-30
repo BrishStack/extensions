@@ -12,7 +12,7 @@ One extension for all of them. It looks at your `package.json` and turns on only
 | --- | --- | --- |
 | `css` | Class suggestions, the CSS of a class, colours, misspelt classes, sorting | works now |
 | `icons` | Pictures of icons | works now |
-| `js` | Colours, suggestions and mistakes inside `html` templates | planned |
+| `js` | Colours, suggestions and mistakes inside `html` templates | works now |
 | `ui`, `primitives` | Guides when you point at a component, and ready blocks to insert | planned |
 | `router`, `press` | From a link to its page, and help with page settings | planned |
 
@@ -38,9 +38,21 @@ It reads your colours and classes from the stylesheet that has `@import "@brishs
 
 ![The icon shopping-bag, drawn above its name](images/icon.png)
 
+### Templates: `@brishstack/web`
+
+Inside `` html`…` ``, for projects of `js` without JSX:
+
+- **Colours**, as in an HTML file.
+- **Tags and attributes** in the list, with `onClick=${…}` for events, and what only `html` has, such as `ref` and `prop:`.
+- **A `${…}` in a wrong place** gets a line under it, which says why. `html` would refuse it when the page runs.
+
+![A template in the colours of HTML, a line under a value in a wrong place, and onClick in the list](images/template.png)
+
 ## Where it works
 
-HTML, JavaScript, TypeScript, JSX, Vue, Svelte, Astro, PHP and Blade: in `class="…"`, `className={…}`, `bx(…)` and `variants(…)`.
+Classes and icons: in HTML, JavaScript, TypeScript, JSX, Vue, Svelte, Astro, PHP and Blade, in `class="…"`, `className={…}`, `bx(…)` and `variants(…)`.
+
+Templates: in JavaScript and TypeScript. The colours are in every `html`, `svg` and `mathml` template, whichever package it is from. While a tag in a template is not closed yet, they may be wrong below it, and also after a `<script>` or `<style>` that is on one line with the end of its template.
 
 ## Settings
 
@@ -52,6 +64,7 @@ Each part can be switched off.
 | `brishstack.css.colors` | on | the squares |
 | `brishstack.css.mistakes` | on | the lines under misspelt classes |
 | `brishstack.icons.enable` | on | the pictures |
+| `brishstack.js.enable` | on | the list and the lines in templates. The colours stay |
 
 ## Private
 

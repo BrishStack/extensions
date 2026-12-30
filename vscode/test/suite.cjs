@@ -67,6 +67,49 @@ const tests = {
     assert.equal(await hover(document, 'flexy mi'), '');
   },
 
+  async 'colours a template as HTML, and its slots as a program'() {
+    await open('project/src/view.js');
+    const tokens = await ask('_workbench.captureSyntaxTokens', uri('project/src/view.js'));
+    const scopes = (text, nth = 0) => tokens.filter(({ c }) => c === text)[nth]?.t ?? '';
+    assert.match(scopes('button'), /entity\.name\.tag/);
+    assert.match(scopes('disabled'), /entity\.other\.attribute-name/);
+    // In a value without quotes, in one with quotes, and in the text.
+    // Else a comment in a slot would be written as in HTML.
+    const { document } = vscode.window.activeTextEditor;
+    vscode.window.activeTextEditor.selection = new vscode.Selection(after(document, '  row'), after(document, '  row'));
+    await ask('editor.action.commentLine');
+    assert.match(document.getText(), /\/\/ row;/);
+    await ask('workbench.action.files.revert');
+    for (const name of ['busy', 'size', 'label']) assert.match(scopes(name, 1), /variable/, name);
+    assert.match(scopes('after'), /variable/, 'the program goes on after the template');
+  },
+
+  async 'suggests tags and attributes in a template'() {
+    const { document } = await open('project/src/view.js');
+    const items = async (text) =>
+      (await ask('vscode.executeCompletionItemProvider', document.uri, after(document, text), ' ')).items;
+    const inTag = await items('<button ');
+    const names = inTag.map(({ label }) => label);
+    for (const name of ['type', 'onClick', 'onKeyDown', 'prop:', 'ref']) assert.ok(names.includes(name), name);
+    assert.ok(!names.includes('onclick'));
+    assert.ok(!names.includes('BrishStack'), 'no words of other files');
+    assert.equal(inTag.find(({ label }) => label === 'onClick').insertText.value, 'onClick=\\${$0}');
+    assert.ok((await items('<bu')).some(({ label }) => label === 'button'));
+    assert.ok(!(await items('const busy')).some(({ label }) => label === 'prop:'));
+  },
+
+  async 'marks a slot that html refuses'() {
+    const { document } = await open('project/src/view.js');
+    const found = await until('a mistake', () => {
+      const all = vscode.languages.getDiagnostics(document.uri).filter(({ source }) => source === 'BrishStack');
+      return all.length && all;
+    });
+    assert.deepEqual(
+      found.map(({ range, message }) => [document.getText(range), message]),
+      [['${size}', 'A ${…} cannot be in an attribute name.']],
+    );
+  },
+
   async 'sorts on command only'() {
     const editor = await open('project/src/page.html');
     await ask('brishstack.sortClasses');

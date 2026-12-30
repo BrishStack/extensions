@@ -3,6 +3,6 @@
   "private": true,
   "dependencies": {
     "@brishstack/css": "*",
-    "@brishstack/icons": "*"
+    "@brishstack/icons": "*", "@brishstack/web": "*"
   }
 }
