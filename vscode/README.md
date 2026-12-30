@@ -2,7 +2,7 @@
 
 BrishStack inside your editor: suggestions, previews, checks and quick fixes for the [BrishStack](https://brishstack.com) libraries that your project uses.
 
-One extension for all of them. It looks at your `package.json` and turns on only the parts for what it finds. In any other project it does nothing.
+One extension for all of them. It looks at your `package.json` and turns on only the parts for what it finds. In any other project it does nothing but colour `html` templates.
 
 ![The list of suggestions after hover:bg-, with a square in each colour, the project's own first](images/suggestions.png)
 

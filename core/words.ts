@@ -1,6 +1,6 @@
 // Short words such as `bs-card`, which are written out as code.
 import type { Guide, Needed } from './guides.ts';
-import { templatesIn } from './templates.ts';
+import { inText } from './templates.ts';
 
 export interface Word {
   word: string;
@@ -21,10 +21,11 @@ export function wordAt(text: string, offset: number): number | null {
   const word = /(?:^|[\s>(){}[;,=])(b|bs[a-z]{0,6}|bs-[\w-]{0,100})$/.exec(line)?.[1];
   if (!word) return null;
   const before = line.slice(0, -word.length);
-  // In a list of classes, a text or a comment.
-  if (/(?:^|\s)\/\//.test(before) || ['"', "'"].some((quote) => before.split(quote).length % 2 === 0)) return null;
-  const inside = templatesIn(text).findLast(({ start, end }) => start <= offset && offset <= end);
-  if (inside && !inside.slots.some(({ start, end }) => start < offset && offset < end)) return null;
+  // Somebody gives a new thing a name.
+  if (/\b(?:const|let|var|function|class|interface|type|enum|namespace|as)\s+$|^\s*import\b[^'"]*$/.test(before))
+    return null;
+  // A string that is not closed yet.
+  if (['"', "'"].some((quote) => before.split(quote).length % 2 === 0) || inText(text, offset)) return null;
   return offset - word.length;
 }
 

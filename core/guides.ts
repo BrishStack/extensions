@@ -153,9 +153,9 @@ export interface Needed {
 
 /**
  * The changes that import what is not there yet, for code at a place. Null when a name may mean something else in this
- * file, or the place is among the imports.
+ * file, or the place is among the imports. With `sure` only a name that is declared counts, not one that is just used.
  */
-export function importsFor(text: string, start: number, needed: Needed[]): Edit[] | null {
+export function importsFor(text: string, start: number, needed: Needed[], sure = false): Edit[] | null {
   const there = readTop(text);
   if (start < there.end) return null;
   const below = text.slice(there.end);
@@ -170,9 +170,13 @@ export function importsFor(text: string, start: number, needed: Needed[]): Edit[
       const word = new RegExp(`\\b${local}\\b`);
       if (type && there.imports.some((each) => same(each.source, source) && word.test(each.clause))) continue;
       // Any place where it could get its meaning. A text such as "Card, box" is taken for one too, which does no harm.
-      const given = new RegExp(
-        `\\b(?:const|let|var|function|class|enum|namespace|import|as)\\s{1,99}${local}\\b|(?<![\\w$.<'"/])${local}\\s{0,99}[,}=\\]:)(]`,
-      );
+      const given = sure
+        ? new RegExp(
+            `\\b(?:const|let|var|function|class|enum|namespace|import)\\s{1,99}(?:[{[][^=;]{0,500}[\\s,{[:])?${local}\\b`,
+          )
+        : new RegExp(
+            `\\b(?:const|let|var|function|class|enum|namespace|import|as)\\s{1,99}${local}\\b|(?<![\\w$.<'"/])${local}\\s{0,99}[,}=\\]:)(]`,
+          );
       if (there.imports.some(({ clause }) => word.test(clause)) || given.test(below)) return null;
       missing.push(`${type && !onlyTypes ? 'type ' : ''}${name === local ? name : `${name} as ${local}`}`);
     }

@@ -21,6 +21,11 @@ test('sees a short word that is being typed', () => {
     // At the first letter VS Code asks, and not again when nothing is offered.
     ['b|', 'b'],
     ['  bs|', 'bs'],
+    ['x = `a ${bs-|} c`', 'bs-'],
+    ['/* a */ bs-|', 'bs-'],
+    ["f('a'); bs-|", 'bs-'],
+    ['return bs|', 'bs'],
+    ['export default bsc|', 'bsc'],
     ['<div>bsform|</div>', 'bsform'],
   ] as const)
     assert.equal(typed(text), word, text);
@@ -34,6 +39,25 @@ test('stays out of names, texts in quotes and html templates', () => {
     'x.b|',
     '"bss|"',
     'bs1|',
+    // A new name.
+    'const b|',
+    'let bs|',
+    'function bsc|',
+    'type b|',
+    'import bs|',
+    'import { b|',
+    'import { a as b|',
+    // Comments and texts over several lines.
+    '/*\n bs-|\n*/',
+    '/** Of\n * bs-| */',
+    '/* bs-|',
+    '<p>{/* bs-| */}</p>',
+    'x = `\nbs-|\n`',
+    'css`\n bs-|\n`',
+    'html`\n<p> bs-|',
+    'x = `a ${b} bs-|`',
+    "'it\\'s bs-|'",
+    "'a\\\n bs-|'",
     '<bs-|',
     '</bs-|',
     'jobs-|',

@@ -23,12 +23,15 @@ const DEEPEST = 60;
 /** For each kind of quote, the end of the last line that was searched without finding one. */
 let without: Record<string, number> = {};
 let last: { text: string; templates: Template[] } | null = null;
+/** Comments, strings, patterns and what is written in templates. */
+let texts: Span[] = [];
 
 /** In the order in which they begin. One that does not end is left out. */
 export function templatesIn(text: string): Template[] {
   if (last?.text === text) return last.templates;
   const templates: Template[] = [];
   without = {};
+  texts = [];
   if (/\b(?:html|svg|mathml)`/.test(text)) readProgram(text, 0, 0, templates);
   templates.sort((a, b) => a.start - b.start);
   last = { text, templates };
@@ -45,12 +48,14 @@ function readProgram(text: string, from: number, deep: number, out: Template[]):
     if (/\s/.test(c)) continue;
     if (c === '/' && text[i + 1] === '/') {
       const end = text.indexOf('\n', i);
+      texts.push({ start: i + 1, end: end < 0 ? text.length : end });
       if (end < 0) break;
       i = end;
       continue;
     }
     if (c === '/' && text[i + 1] === '*') {
       const end = text.indexOf('*/', i + 2);
+      texts.push({ start: i + 1, end: end < 0 ? text.length : end + 1 });
       if (end < 0) break;
       i = end + 1;
       continue;
@@ -83,7 +88,10 @@ function endOfLine(text: string, from: number, end: string): number {
     else if (c === '\n') break;
     else if (end === '/' && c === '[') list = true;
     else if (end === '/' && c === ']') list = false;
-    else if (c === end && !list) return i;
+    else if (c === end && !list) {
+      texts.push({ start: from + 1, end: i });
+      return i;
+    }
   }
   without[end] = i;
   return from;
@@ -92,20 +100,34 @@ function endOfLine(text: string, from: number, end: string): number {
 function readTemplate(text: string, start: number, deep: number, tagged: boolean, out: Template[]): number {
   if (deep >= DEEPEST) return -1;
   const slots: Span[] = [];
+  let from = start;
   for (let i = start; i < text.length; i++) {
     const c = text[i];
     if (c === '\\') i++;
     else if (c === '`') {
+      texts.push({ start: from, end: i });
       if (tagged) out.push({ start, end: i, slots });
       return i + 1;
     } else if (c === '$' && text[i + 1] === '{') {
+      texts.push({ start: from, end: i });
       const end = readProgram(text, i + 2, deep + 1, out);
       if (end < 0) return -1;
       slots.push({ start: i, end });
+      from = end;
       i = end - 1;
     }
   }
+  texts.push({ start: from, end: text.length });
   return -1;
+}
+
+/** Whether a place is in a comment, a string or the text of a template. */
+export function inText(text: string, offset: number): boolean {
+  last = null;
+  texts = [];
+  without = {};
+  readProgram(text, 0, 0, []);
+  return texts.some(({ start, end }) => start <= offset && offset <= end);
 }
 
 const blank = (text: string, by: string) => text.replace(/[^\r\n]/g, by);

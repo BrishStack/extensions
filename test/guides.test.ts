@@ -111,6 +111,24 @@ test('uses the imports that are there', () => {
   ])
     assert.deepEqual(typed(`${there} from '@brishstack/js';\n`), [], there);
   assert.equal(typed("import { Renderable } from './x';\n"), undefined);
+  // For a short word only a declaration or another import takes a name.
+  const word = (text: string) =>
+    importsFor(text, text.length, [{ source: '@brishstack/js', names: [{ name: 'signal', local: 'signal' }] }], true)
+      ?.length;
+  for (const free of [
+    "fetch('/a', { signal });",
+    'f({ signal: c.signal });',
+    '// a signal (once)',
+    '<p>signal (all)</p>',
+  ])
+    assert.equal(word(`${free}\n`), 1, free);
+  for (const taken of [
+    'const signal = 1;',
+    'const { a, signal } = x;',
+    'function signal() {}',
+    "import { signal } from './x';",
+  ])
+    assert.equal(word(`${taken}\n`), undefined, taken);
   // Not into a comment.
   const cached = "import {\n  memo, // cache\n} from '@brishstack/js';";
   assert.equal(done(cached, signal), `${cached}\nimport { For, signal } from '@brishstack/js';`);

@@ -1,6 +1,7 @@
 // Suggests the short words of `core/words.ts`: `bss` and the like, and all of them once `bs-` is typed.
 import * as vscode from 'vscode';
 import { importsFor } from '../../core/guides.ts';
+import { templatesIn } from '../../core/templates.ts';
 import { nameOf, wordAt, wordOf, words } from '../../core/words.ts';
 import { blocksFor, WITH_MARKUP } from './guides.ts';
 import type { FindProject } from './help.ts';
@@ -17,6 +18,13 @@ export function startWords(findProject: FindProject): vscode.Disposable {
         const start = text.length <= LONG ? wordAt(text, document.offsetAt(position)) : null;
         if (start === null) return;
         const typed = text.slice(start, document.offsetAt(position)).toLowerCase();
+        // One letter is no wish for these yet. An answer that is never shown makes VS Code ask again at the next one.
+        if (typed === 'b') {
+          const unseen = new vscode.CompletionItem('bs', vscode.CompletionItemKind.Snippet);
+          unseen.filterText = '\0';
+          unseen.range = new vscode.Range(document.positionAt(start), position);
+          return new vscode.CompletionList([unseen], true);
+        }
         const make = (word: string, about: string) => {
           const item = new vscode.CompletionItem(word, vscode.CompletionItemKind.Snippet);
           item.range = new vscode.Range(document.positionAt(start), position);
@@ -25,21 +33,25 @@ export function startWords(findProject: FindProject): vscode.Disposable {
           item.filterText = typed;
           return item;
         };
-        // One letter is not a wish for these yet. They are there, last, so that VS Code asks again at the next one.
-        const first = typed === 'b';
+        // Two letters may be a name of the project: then ours come after it.
+        const first = typed === 'bs';
         const long = typed.startsWith('bs-');
         const ofJs = (project.js ? words(document.languageId, nameOf(document.uri.fsPath)) : [])
           .filter(({ short }) => (long || short.startsWith(typed)) && (short !== 'bsst' || project.store))
           .map(({ word, short, about, code, imports }) => {
+            const edits = importsFor(text, start, imports, true);
             const item = make(long ? word : short, long ? `${about} (${short})` : about);
+            if (!edits) item.detail += '. Without its import, as the name is taken here';
             if (first) item.filterText = short;
             item.insertText = new vscode.SnippetString(code);
-            item.additionalTextEdits = (importsFor(text, start, imports) ?? []).map((edit) =>
+            item.additionalTextEdits = (edits ?? []).map((edit) =>
               vscode.TextEdit.insert(document.positionAt(edit.start), edit.text),
             );
             return item;
           });
-        const blocks = (long && WITH_MARKUP.includes(document.languageId) ? blocksFor(project) : []).map((guide) => {
+        // A program with `html` templates has no JSX.
+        const withBlocks = long && WITH_MARKUP.includes(document.languageId) && !templatesIn(text).length;
+        const blocks = (withBlocks ? blocksFor(project) : []).map((guide) => {
           const item = make(wordOf(guide), guide.about || guide.title);
           // The word goes, and the command puts the block in its place.
           item.insertText = '';
