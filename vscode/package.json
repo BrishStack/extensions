@@ -61,7 +61,8 @@
     "onLanguage:svelte",
     "onLanguage:astro",
     "onLanguage:php",
-    "onLanguage:blade"
+    "onLanguage:blade",
+    "onLanguage:markdown"
   ],
   "contributes": {
     "commands": [
@@ -123,6 +124,16 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Suggest short words such as `bsc` and `bs-card`."
+        },
+        "brishstack.router.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Go from the path of a link to its page, in projects that use `@brishstack/router`."
+        },
+        "brishstack.press.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Suggestions, explanations and mistakes in the guides of `@brishstack/press`."
         }
       }
     },

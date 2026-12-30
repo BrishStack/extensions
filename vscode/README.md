@@ -14,7 +14,8 @@ One extension for all of them. It looks at your `package.json` and turns on only
 | `icons` | Pictures of icons | works now |
 | `js` | Colours, suggestions and mistakes inside `html` templates | works now |
 | `ui`, `primitives` | Guides when you point at a component, and ready blocks to insert | works now |
-| `router`, `press` | From a link to its page, and help with page settings | planned |
+| `router` | From a link to its page | works now |
+| `press` | Help with page settings and code blocks in guides | works now |
 
 What your editor already knows from TypeScript, such as the props of a component, is not done twice.
 
@@ -57,6 +58,24 @@ Inside `` html`…` ``, for projects of `js` without JSX:
 
 ![The list of blocks: Sign in, A table with filters, Settings and more](images/blocks.png)
 
+### Links: `@brishstack/router`
+
+- **From a link to its page.** Hold Ctrl (Cmd on a Mac) and click the path, or press F12 on it. The file of the page opens. A page that is written inside its route opens there.
+
+It works in `<Link to="/teas/:id">`, `<a bsLink="…">`, `router.go('…')`, `.href('…')`, `.preload('…')` and `redirect('…')`, and with routes that are objects or tags.
+
+### Guides: `@brishstack/press`
+
+In the Markdown files of a project that has `press` in its `package.json`:
+
+- **Words for a code block**, such as `live` and `height`, in a list when you type a space after the language.
+- **Page settings**: `title`, `description` and `home`. Press Ctrl+Space between the two `---` at the top.
+- **What a word or setting does** when you point at it.
+- **From `from=button.tsx` to that file**, as with links.
+- **What the build would refuse** gets a line under it: `live` on a language that cannot run, a line that is not there, a file that is missing.
+
+![A guide with a line under live after sh, and the list after tsx: live, live=frame, live=only, mark and more](images/press.png)
+
 ### Short words
 
 Type one in a JavaScript or TypeScript file and press Tab. The code is written out, with its imports. Tab again goes to the next name to fill in.
@@ -90,6 +109,10 @@ Templates: in JavaScript and TypeScript. The colours are in every `html`, `svg` 
 
 Components and short words: in JavaScript and TypeScript.
 
+Links: in JavaScript, TypeScript, JSX, Vue, Svelte and HTML. The routes are looked for in the same package as the link. Vue and Svelte need the extension of that framework. In Angular it goes to the field that names the page when the Angular extension is installed, and else to the route. Routes in an Angular template that is a file of its own are not found.
+
+Guides: in Markdown.
+
 ## Settings
 
 Each part can be switched off.
@@ -102,6 +125,8 @@ Each part can be switched off.
 | `brishstack.icons.enable` | on | the pictures |
 | `brishstack.ui.enable` | on | the sentence and the link to the guide |
 | `brishstack.words.enable` | on | the short words |
+| `brishstack.router.enable` | on | from a link to its page |
+| `brishstack.press.enable` | on | all help in guides |
 | `brishstack.js.enable` | on | the list and the lines in templates. The colours stay |
 
 ## Private

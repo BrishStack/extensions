@@ -3,7 +3,17 @@ import { test } from 'node:test';
 import { isStylesheet, join, nearest, usesOf } from '../core/project.ts';
 
 test('reads from package.json which of our packages a project has', () => {
-  const none = { css: false, icons: false, js: false, ui: false, primitives: false, store: false, tailwind: false };
+  const none = {
+    css: false,
+    icons: false,
+    js: false,
+    ui: false,
+    primitives: false,
+    store: false,
+    router: false,
+    press: false,
+    tailwind: false,
+  };
   assert.deepEqual(usesOf('{"dependencies":{"@brishstack/css":"1"},"devDependencies":{"tailwindcss":"4"}}'), {
     css: true,
     icons: false,
@@ -11,12 +21,16 @@ test('reads from package.json which of our packages a project has', () => {
     ui: false,
     primitives: false,
     store: false,
+    router: false,
+    press: false,
     tailwind: true,
   });
   assert.deepEqual(usesOf('{"name":"@brishstack/icons"}'), { ...none, icons: true });
   for (const name of ['js', 'web']) assert.equal(usesOf(`{"dependencies":{"@brishstack/${name}":"1"}}`).js, true);
   assert.equal(join(usesOf('{"dependencies":{"@brishstack/primitives":"1"}}'), '/w', null)?.primitives, true);
   assert.equal(usesOf('{"dependencies":{"@brishstack/store":"1"}}').store, true);
+  for (const name of ['router', 'press'] as const)
+    assert.equal(join(usesOf(`{"dependencies":{"@brishstack/${name}":"1"}}`), '/w', null)?.[name], true);
   // ui brings css with it.
   assert.deepEqual(usesOf('{"dependencies":{"@brishstack/ui":"1"}}'), { ...none, css: true, ui: true });
   for (const wrong of ['', '{', '[]', 'null', '{"dependencies":null}']) assert.deepEqual(usesOf(wrong), none);
@@ -31,7 +45,17 @@ test('knows a stylesheet that starts our css', () => {
 });
 
 test('joins what a package has with what the folder above it has', () => {
-  const all = { css: false, icons: false, js: false, ui: false, primitives: false, store: false, tailwind: false };
+  const all = {
+    css: false,
+    icons: false,
+    js: false,
+    ui: false,
+    primitives: false,
+    store: false,
+    router: false,
+    press: false,
+    tailwind: false,
+  };
   const root = join({ ...all, css: true, tailwind: true }, '/w', null);
   assert.deepEqual(root, {
     css: true,
@@ -40,6 +64,8 @@ test('joins what a package has with what the folder above it has', () => {
     ui: false,
     primitives: false,
     store: false,
+    router: false,
+    press: false,
     tailwind: true,
     folder: '/w',
     near: '/w',
@@ -52,6 +78,8 @@ test('joins what a package has with what the folder above it has', () => {
     ui: false,
     primitives: false,
     store: false,
+    router: false,
+    press: false,
     tailwind: true,
     folder: '/w',
     near: '/w/web',

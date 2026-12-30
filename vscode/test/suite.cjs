@@ -170,6 +170,57 @@ const tests = {
     assert.ok(!(await labels(document, '<Card')).some((label) => String(label).startsWith('bs-')));
   },
 
+  async 'goes from a link to its page'() {
+    const { document } = await open('project/src/shop/menu.tsx');
+    const target = async (text) =>
+      (await ask('vscode.executeDefinitionProvider', document.uri, after(document, text))).map((found) => {
+        const { path } = found.targetUri ?? found.uri;
+        return `${path.split('/').at(-1)}:${(found.targetRange ?? found.range).start.line + 1}`;
+      });
+    await until('the page', async () => String(await target('to="/teas')) === 'pages.tsx:3');
+    assert.deepEqual(await target("to={'/"), ['pages.tsx:1']);
+    // Its page is a file, one written in the route, and one that is not there.
+    assert.deepEqual(await target("go('/rep"), ['reports.tsx:1']);
+    assert.deepEqual(await target('to="/abo'), ['routes.tsx:9']);
+    assert.deepEqual(await target('to="/non'), []);
+  },
+
+  async 'helps with the settings and blocks of a guide'() {
+    const { document } = await open('project/docs/cups.md');
+    const found = await until('the mistakes', () => {
+      const all = vscode.languages.getDiagnostics(document.uri).filter(({ source }) => source === 'BrishStack');
+      return all.length && all;
+    });
+    assert.deepEqual(
+      found.map(({ range }) => document.getText(range)),
+      ['home: maybe', 'from=./no.tsx'],
+    );
+    assert.deepEqual((await labels(document, '```tsx ')).slice(0, 3), ['live', 'live=frame', 'live=only']);
+    assert.match(await hover(document, 'hei'), /206/);
+    assert.match(await hover(document, 'tit'), /title of the page/);
+    const [file] = await ask('vscode.executeDefinitionProvider', document.uri, after(document, 'from=../src/pa'));
+    assert.match(file.targetUri.path, /project\/src\/page\.tsx$/);
+    const { activeTextEditor: editor } = vscode.window;
+    const write = async (place, text, asked = false) => {
+      editor.selection = new vscode.Selection(place, place);
+      await ask('type', { text });
+      if (asked) await ask('editor.action.triggerSuggest');
+      await new Promise((done) => setTimeout(done, 700));
+      await ask('acceptSelectedSuggestion');
+    };
+    // The list comes by itself after a space.
+    await write(after(document, 'left\n\n```tsx'), ' ');
+    await until('a word', () => document.getText().includes('```tsx live\n'));
+    await ask('workbench.action.files.revert');
+    await write(after(document, 'home: maybe'), '\nd', true);
+    await until('a setting', () => /^description: $/m.test(document.getText()));
+    await ask('workbench.action.files.revert');
+    const settings = vscode.workspace.getConfiguration('brishstack');
+    await settings.update('press.enable', false, vscode.ConfigurationTarget.Global);
+    await until('no mistakes', () => !vscode.languages.getDiagnostics(document.uri).length);
+    await settings.update('press.enable', undefined, vscode.ConfigurationTarget.Global);
+  },
+
   async 'sorts on command only'() {
     const editor = await open('project/src/page.html');
     await ask('brishstack.sortClasses');
@@ -204,7 +255,8 @@ const tests = {
 
 exports.run = async () => {
   let wrong = 0;
-  for (const [name, test] of Object.entries(tests)) {
+  const chosen = Object.entries(tests).filter(([name]) => name.includes(process.env.ONLY ?? ''));
+  for (const [name, test] of chosen) {
     const start = performance.now();
     try {
       await test();
@@ -214,5 +266,5 @@ exports.run = async () => {
       console.log(`FAIL ${name}\n${error.stack}`);
     }
   }
-  if (wrong) throw new Error(`${wrong} of ${Object.keys(tests).length} failed`);
+  if (wrong) throw new Error(`${wrong} of ${chosen.length} failed`);
 };

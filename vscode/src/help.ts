@@ -10,7 +10,9 @@ import { createIcons, type Icons, picture, type Variant } from '../../core/icons
 import { isStylesheet, nearest, type Project } from '../../core/project.ts';
 import { mistakesIn, type TemplateMistake } from '../../core/templates.ts';
 import { insertBlock as insert, startGuides } from './guides.ts';
+import { startPress } from './press.ts';
 import { LONG, read } from './read.ts';
+import { startRoutes } from './routes.ts';
 import { startTemplates } from './templates.ts';
 import { startWords } from './words.ts';
 
@@ -61,7 +63,9 @@ function readStyles(folder: string): Styles {
 function helpFor(document: vscode.TextDocument): Help | null {
   const project = findProject(document);
   const enable = setting(document, 'css.enable');
-  if (!project?.css || enable === 'off' || (enable !== 'on' && project.tailwind)) return null;
+  // A guide has a project for the help of press only.
+  if (!project?.css || document.languageId === 'markdown' || enable === 'off' || (enable !== 'on' && project.tailwind))
+    return null;
   if (document.getText().length > LONG) return null;
   let found = styles.get(project.folder);
   if (!found) styles.set(project.folder, (found = readStyles(project.folder)));
@@ -264,6 +268,8 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
     ...startTemplates(find),
     startGuides(context, find),
     startWords(find),
+    startRoutes(find),
+    ...startPress(find),
     mistakes,
     square,
     watcher,
@@ -286,7 +292,7 @@ export const refresh = (): void => refreshAll();
 
 export const usesUi = (document: vscode.TextDocument): boolean => {
   const project = findProject(document);
-  return !!(project?.ui || project?.primitives);
+  return document.languageId !== 'markdown' && !!(project?.ui || project?.primitives);
 };
 
 export const insertBlock = async (editor: vscode.TextEditor, named?: unknown): Promise<void> => {

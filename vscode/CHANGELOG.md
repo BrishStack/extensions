@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-The first version: help with the classes of `@brishstack/css`, pictures of `@brishstack/icons`, and colours, suggestions and mistakes inside the `html` templates of `@brishstack/web`, guides of the components of `@brishstack/ui` and `@brishstack/primitives`, blocks to insert, and short words such as `bsc` and `bs-card`.
+The first version: help with the classes of `@brishstack/css`, pictures of `@brishstack/icons`, and colours, suggestions and mistakes inside the `html` templates of `@brishstack/web`, guides of the components of `@brishstack/ui` and `@brishstack/primitives`, blocks to insert, short words such as `bsc` and `bs-card`, the way from a link of `@brishstack/router` to its page, and help in the guides of `@brishstack/press`.

@@ -4,7 +4,9 @@
   "dependencies": {
     "@brishstack/css": "*",
     "@brishstack/icons": "*",
+    "@brishstack/press": "*",
     "@brishstack/primitives": "*",
+    "@brishstack/router": "*",
     "@brishstack/ui": "*",
     "@brishstack/web": "*"
   }

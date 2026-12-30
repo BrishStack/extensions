@@ -11,7 +11,8 @@ const projects = new Map<string, Project | null>();
 
 /** The nearest folder above a file, inside the open folder, whose package.json has one of our packages. */
 function projectOf(document: vscode.TextDocument): Project | null {
-  if (document.uri.scheme !== 'file' || !LANGUAGES.has(document.languageId)) return null;
+  const guide = document.languageId === 'markdown';
+  if (document.uri.scheme !== 'file' || !(guide || LANGUAGES.has(document.languageId))) return null;
   const top = vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath;
   if (!top) return null;
   const search = (folder: string): Project | null => {
@@ -24,7 +25,9 @@ function projectOf(document: vscode.TextDocument): Project | null {
     projects.set(folder, found);
     return found;
   };
-  return search(dirname(document.uri.fsPath));
+  const project = search(dirname(document.uri.fsPath));
+  // Markdown is for press only.
+  return guide && !project?.press ? null : project;
 }
 
 export function activate(context: vscode.ExtensionContext): void {
