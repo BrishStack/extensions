@@ -18,7 +18,15 @@
     "Linters",
     "Other"
   ],
-  "keywords": ["brishstack", "css", "icons", "components", "web framework", "autocomplete", "intellisense"],
+  "keywords": [
+    "brishstack",
+    "css",
+    "icons",
+    "components",
+    "web framework",
+    "autocomplete",
+    "intellisense"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/BrishStack/extensions.git",
