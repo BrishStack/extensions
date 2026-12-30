@@ -21,6 +21,7 @@ What it does for each library is in [its guide](vscode/README.md#what-it-does).
 ## Work on it
 
 The packages `css` and `icons` are read from the folders beside this one, `../css` and `../icons`. Build those first.
+It needs the newest long-term version of Node.js, which is 26.
 
 ```sh
 npm install

@@ -11,6 +11,7 @@ await build({
   bundle: true,
   minify: true,
   platform: 'node',
+  // Not the Node of this repository: the oldest VS Code in package.json runs extensions in its own Node 20.
   target: 'node20',
   format: 'cjs',
   external: ['vscode', './help.js'],
