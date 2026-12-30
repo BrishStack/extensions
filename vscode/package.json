@@ -1,0 +1,101 @@
+{
+  "name": "brishstack",
+  "displayName": "BrishStack",
+  "version": "0.1.0",
+  "preview": true,
+  "description": "BrishStack inside your editor: suggestions, previews, checks and quick fixes for the BrishStack libraries that your project uses.",
+  "publisher": "brishstack",
+  "author": "BrishStack",
+  "license": "MIT",
+  "private": true,
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1d2c3b",
+    "theme": "dark"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "keywords": ["brishstack", "css", "icons", "components", "web framework", "autocomplete", "intellisense"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BrishStack/extensions.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/BrishStack/extensions/tree/main/vscode#readme",
+  "qna": false,
+  "bugs": {
+    "url": "https://github.com/BrishStack/extensions/issues"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onLanguage:html",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:vue",
+    "onLanguage:svelte",
+    "onLanguage:astro",
+    "onLanguage:php",
+    "onLanguage:blade"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "brishstack.sortClasses",
+        "title": "Sort Classes",
+        "category": "BrishStack"
+      }
+    ],
+    "configuration": {
+      "title": "BrishStack",
+      "properties": {
+        "brishstack.css.enable": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "default": "auto",
+          "markdownEnumDescriptions": [
+            "In projects that use `@brishstack/css` and not Tailwind.",
+            "In every project that uses `@brishstack/css`.",
+            "Never."
+          ],
+          "description": "Help with classes."
+        },
+        "brishstack.css.colors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a small square with the colour before a class that sets one."
+        },
+        "brishstack.css.mistakes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark misspelt classes."
+        },
+        "brishstack.icons.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show pictures of icons in projects that use `@brishstack/icons`."
+        }
+      }
+    }
+  }
+}

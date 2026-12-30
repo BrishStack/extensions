@@ -1,0 +1,25 @@
+{
+  "name": "brishstack-extensions",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node vscode/build.mjs",
+    "package": "npm run build && cd vscode && vsce package --no-dependencies",
+    "check": "biome check --error-on-warnings .",
+    "typecheck": "tsc",
+    "test": "node --test test/*.test.ts",
+    "test:vscode": "npm run build && node vscode/test/run.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@brishstack/css": "file:../css",
+    "@brishstack/icons": "file:../icons",
+    "@types/node": "^26.6.12",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

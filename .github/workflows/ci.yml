@@ -1,0 +1,51 @@
+name: CI
+
+# `css`, `icons` and `js` are not on npm yet, so they are read and built beside this repository.
+# Take that step away when they are.
+on:
+  pull_request:
+  workflow_call:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Read and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npm run check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:vscode
+        if: runner.os != 'Linux'
+      # Linux needs a screen to open a window on.
+      - run: xvfb-run -a npm run test:vscode
+        if: runner.os == 'Linux'
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: extension
+          path: "vscode/*.vsix"

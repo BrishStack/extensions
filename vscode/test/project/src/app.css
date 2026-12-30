@@ -1,0 +1,5 @@
+@import "@brishstack/css";
+@import "./theme.css";
+.flexy {
+  color: red;
+}
