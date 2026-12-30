@@ -1,7 +1,7 @@
-// Suggests the short words of `core/words.ts` once `bs-` is typed.
+// Suggests the short words of `core/words.ts`: `bss` and the like, and all of them once `bs-` is typed.
 import * as vscode from 'vscode';
 import { importsFor } from '../../core/guides.ts';
-import { wordAt, wordOf, words } from '../../core/words.ts';
+import { nameOf, wordAt, wordOf, words } from '../../core/words.ts';
 import { blocksFor, WITH_MARKUP } from './guides.ts';
 import type { FindProject } from './help.ts';
 import { LONG } from './read.ts';
@@ -25,15 +25,21 @@ export function startWords(findProject: FindProject): vscode.Disposable {
           item.filterText = typed;
           return item;
         };
-        const ofJs = (project.js ? words(document.languageId) : []).map(({ word, about, code, imports }) => {
-          const item = make(word, about);
-          item.insertText = new vscode.SnippetString(code);
-          item.additionalTextEdits = (importsFor(text, start, imports) ?? []).map((edit) =>
-            vscode.TextEdit.insert(document.positionAt(edit.start), edit.text),
-          );
-          return item;
-        });
-        const blocks = (WITH_MARKUP.includes(document.languageId) ? blocksFor(project) : []).map((guide) => {
+        // One letter is not a wish for these yet. They are there, last, so that VS Code asks again at the next one.
+        const first = typed === 'b';
+        const long = typed.startsWith('bs-');
+        const ofJs = (project.js ? words(document.languageId, nameOf(document.uri.fsPath)) : [])
+          .filter(({ short }) => (long || short.startsWith(typed)) && (short !== 'bsst' || project.store))
+          .map(({ word, short, about, code, imports }) => {
+            const item = make(long ? word : short, long ? `${about} (${short})` : about);
+            if (first) item.filterText = short;
+            item.insertText = new vscode.SnippetString(code);
+            item.additionalTextEdits = (importsFor(text, start, imports) ?? []).map((edit) =>
+              vscode.TextEdit.insert(document.positionAt(edit.start), edit.text),
+            );
+            return item;
+          });
+        const blocks = (long && WITH_MARKUP.includes(document.languageId) ? blocksFor(project) : []).map((guide) => {
           const item = make(wordOf(guide), guide.about || guide.title);
           // The word goes, and the command puts the block in its place.
           item.insertText = '';
@@ -44,13 +50,15 @@ export function startWords(findProject: FindProject): vscode.Disposable {
           };
           return item;
         });
-        // Those that begin with it, then those that have it.
-        const all = [...ofJs, ...blocks].filter(({ label }) => (label as string).includes(typed.slice(3)));
+        // The whole word first, then those that begin with it, then those that have it.
+        const all = long
+          ? [...ofJs, ...blocks].filter(({ label }) => (label as string).includes(typed.slice(3)))
+          : ofJs.toSorted((a, b) => Number(b.label === typed) - Number(a.label === typed));
         const sorted = [true, false].flatMap((yes) =>
           all.filter((item) => (item.label as string).startsWith(typed) === yes),
         );
         sorted.forEach((item, i) => {
-          item.sortText = `!${String(i).padStart(3, '0')}`;
+          item.sortText = `${first ? '~' : '!'}${String(i).padStart(3, '0')}`;
         });
         return new vscode.CompletionList(sorted, true);
       },

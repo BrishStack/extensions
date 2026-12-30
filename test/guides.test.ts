@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { transform } from 'esbuild';
-import { blocksOf, componentAt, fit, guideOf } from '../core/guides.ts';
+import { blocksOf, componentAt, fit, guideOf, importsFor } from '../core/guides.ts';
 import { allGuides } from '../vscode/guides.mts';
 
 const at = (marked: string): [string, number] => [marked.replace('|', ''), marked.indexOf('|')];
@@ -100,6 +100,17 @@ test('uses the imports that are there', () => {
     done("import {\n  memo,\n} from '@brishstack/js';", signal),
     "import {\n  memo, For, signal,\n} from '@brishstack/js';",
   );
+  const types = [{ source: '@brishstack/js', names: [{ name: 'Renderable', local: 'Renderable', type: true }] }];
+  const typed = (text: string) => importsFor(text, text.length, types)?.map((edit) => edit.text);
+  assert.deepEqual(typed(''), ["import type { Renderable } from '@brishstack/js';\n"]);
+  assert.deepEqual(typed("import { signal } from '@brishstack/js';\n"), [', type Renderable']);
+  for (const there of [
+    'import type { Renderable }',
+    'import { type Renderable }',
+    'import { signal, type Renderable }',
+  ])
+    assert.deepEqual(typed(`${there} from '@brishstack/js';\n`), [], there);
+  assert.equal(typed("import { Renderable } from './x';\n"), undefined);
   // Not into a comment.
   const cached = "import {\n  memo, // cache\n} from '@brishstack/js';";
   assert.equal(done(cached, signal), `${cached}\nimport { For, signal } from '@brishstack/js';`);

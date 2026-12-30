@@ -163,6 +163,10 @@ const tests = {
     assert.ok(text.includes("card';\nimport { signal } from '@brishstack/js';\n"), text);
     assert.ok(text.includes('    const [value, setValue] = signal(0);'), text);
     await ask('workbench.action.files.revert');
+    const again = await write('bsf');
+    assert.ok(again.includes("import { For } from '@brishstack/js';"), again);
+    assert.ok(again.includes('    <For each={items()}>{(item) => <li>{item}</li>}</For>'), again);
+    await ask('workbench.action.files.revert');
     assert.ok(!(await labels(document, '<Card')).some((label) => String(label).startsWith('bs-')));
   },
 

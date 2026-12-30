@@ -147,7 +147,7 @@ export function componentAt(
 const same = (a: string, b: string) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
 
 export interface Needed {
-  names: { name: string; local: string }[];
+  names: { name: string; local: string; type?: boolean }[];
   source: string;
 }
 
@@ -163,22 +163,26 @@ export function importsFor(text: string, start: number, needed: Needed[]): Edit[
   let added = '';
   for (const { names, source } of needed) {
     const missing: string[] = [];
-    for (const { name, local } of names) {
+    const onlyTypes = names.every(({ type }) => type);
+    for (const { name, local, type } of names) {
       if (there.imports.some((each) => same(each.source, source) && each.names.some((other) => other.local === local)))
         continue;
       const word = new RegExp(`\\b${local}\\b`);
+      if (type && there.imports.some((each) => same(each.source, source) && word.test(each.clause))) continue;
       // Any place where it could get its meaning. A text such as "Card, box" is taken for one too, which does no harm.
       const given = new RegExp(
         `\\b(?:const|let|var|function|class|enum|namespace|import|as)\\s{1,99}${local}\\b|(?<![\\w$.<'"/])${local}\\s{0,99}[,}=\\]:)(]`,
       );
       if (there.imports.some(({ clause }) => word.test(clause)) || given.test(below)) return null;
-      missing.push(name === local ? name : `${name} as ${local}`);
+      missing.push(`${type && !onlyTypes ? 'type ' : ''}${name === local ? name : `${name} as ${local}`}`);
     }
     if (!missing.length) continue;
     const list = missing.join(', ');
     const open = there.imports.find((each) => each.add !== null && each.source === source);
-    if (open?.add) edits.push({ start: open.add, end: open.add, text: open.names.length ? `, ${list}` : ` ${list} ` });
-    else added += `import { ${list} } from '${source}';\n`;
+    if (open?.add) {
+      const more = onlyTypes ? missing.map((each) => `type ${each}`).join(', ') : list;
+      edits.push({ start: open.add, end: open.add, text: open.names.length ? `, ${more}` : ` ${more} ` });
+    } else added += `import ${onlyTypes ? 'type ' : ''}{ ${list} } from '${source}';\n`;
   }
   if (added) {
     // After the end of its line, with a comment that may be there.

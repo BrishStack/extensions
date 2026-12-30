@@ -121,7 +121,7 @@
         "brishstack.words.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Suggest short words such as `bs-card` once `bs-` is typed."
+          "markdownDescription": "Suggest short words such as `bsc` and `bs-card`."
         }
       }
     },

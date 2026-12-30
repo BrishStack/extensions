@@ -20,6 +20,7 @@
     "@brishstack/icons": "file:../icons",
     "@brishstack/js": "file:../js/packages/core",
     "@brishstack/signals": "file:../js/packages/signals",
+    "@brishstack/store": "file:../js/packages/store",
     "@brishstack/web": "file:../js/packages/web",
     "@types/node": "^26.6.12",
     "@types/vscode": "1.100.0",

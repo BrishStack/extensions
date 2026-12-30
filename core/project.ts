@@ -6,6 +6,7 @@ export interface Uses {
   js: boolean;
   ui: boolean;
   primitives: boolean;
+  store: boolean;
   tailwind: boolean;
 }
 
@@ -25,6 +26,7 @@ export function usesOf(packageJson: string): Uses {
     js: names.has('@brishstack/js') || names.has('@brishstack/web'),
     ui: names.has('@brishstack/ui'),
     primitives: names.has('@brishstack/primitives'),
+    store: names.has('@brishstack/store'),
     tailwind: names.has('tailwindcss'),
   };
 }
@@ -45,6 +47,7 @@ export function join(uses: Uses | null, folder: string, above: Project | null): 
     js: uses.js || !!above?.js,
     ui: uses.ui || !!above?.ui,
     primitives: uses.primitives || !!above?.primitives,
+    store: uses.store || !!above?.store,
     tailwind: uses.tailwind || !!above?.tailwind,
     folder: !uses.css && above?.css ? above.folder : folder,
     near: folder,

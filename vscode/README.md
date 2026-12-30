@@ -57,12 +57,26 @@ Inside `` html`…` ``, for projects of `js` without JSX:
 
 ![The list of blocks: Sign in, A table with filters, Settings and more](images/blocks.png)
 
-### Short words: `bs-`
+### Short words
 
-Type `bs-` in a JavaScript or TypeScript file, choose, and press Tab. The code is written out, with its imports.
+Type one in a JavaScript or TypeScript file and press Tab. The code is written out, with its imports. Tab again goes to the next name to fill in.
 
-- `bs-card`, `bs-dialog`, `bs-sign-in`: every block that **Insert a Block** has. Those of `primitives` end in `-primitive`, such as `bs-dialog-primitive`.
-- `bs-signal`, `bs-memo`, `bs-effect`, `bs-resource`, `bs-component`, and `bs-for` and `bs-show` in files with JSX.
+| Word | What it writes |
+| --- | --- |
+| `bsc`, `bsce` | a component, named after the file; the same as the default export |
+| `bscp` | a component with props * |
+| `bss`, `bsm`, `bse`, `bsr` | a signal, memo, effect, resource |
+| `bsst` | a store, when the project has `@brishstack/store` |
+| `bsmo`, `bscl` | `onMount`, `onCleanup` |
+| `bsctx` | a context, with its provider and a function to read it * |
+| `bsf`, `bssh`, `bssw` | `For`, `Show`, `Switch` with `Match` * |
+| `bsform`, `bssend` | a form *, and the function that reads it |
+
+\* In files with JSX: `.jsx` and `.tsx`. In `.js` and `.ts` files a component has an `html` template.
+
+![The list after bs, with bsc, bsce, bss and more](images/short.png)
+
+Type `bs-` to search all of them by name, such as `bs-signal`, and every block that **Insert a Block** has: `bs-card`, `bs-dialog`, `bs-sign-in`. Those of `primitives` end in `-primitive`.
 
 ![The list after bs-ca, with calendar, card and carousel](images/words.png)
 

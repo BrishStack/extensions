@@ -4,6 +4,8 @@ import { templatesIn } from './templates.ts';
 
 export interface Word {
   word: string;
+  /** The same in fewer letters. */
+  short: string;
   about: string;
   /** With `$1` where something is to be filled in, as VS Code has it. */
   code: string;
@@ -16,7 +18,7 @@ export const wordOf = ({ from, slug }: Guide): string => `bs-${slug}${from === '
 /** Where the word begins that is being typed, or null. */
 export function wordAt(text: string, offset: number): number | null {
   const line = text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset).slice(-1000);
-  const word = /(?:^|[\s>(){}[;,=])(bs-[\w-]{0,100})$/.exec(line)?.[1];
+  const word = /(?:^|[\s>(){}[;,=])(b|bs[a-z]{0,6}|bs-[\w-]{0,100})$/.exec(line)?.[1];
   if (!word) return null;
   const before = line.slice(0, -word.length);
   // In a list of classes, a text or a comment.
@@ -26,66 +28,121 @@ export function wordAt(text: string, offset: number): number | null {
   return offset - word.length;
 }
 
-const from = (source: string, name: string): Needed[] => [{ source, names: [{ name, local: name }] }];
-const js = (name: string) => from('@brishstack/js', name);
+/** The name of a component for a file, such as `OrderList` for `order-list.tsx`. */
+export function nameOf(file: string): string {
+  const [last = '', folder = ''] = file.split(/[\\/]/).toReversed();
+  const base = last.replace(/\..*$/, '');
+  const name = (base === 'index' ? folder : base)
+    .split(/[^A-Za-z\d]+/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+  return /^[A-Z]/.test(name) ? name : 'Name';
+}
 
-const ANYWHERE: Word[] = [
-  {
-    word: 'bs-signal',
-    about: 'A value that changes',
-    code: 'const [${1:value}, ${2:setValue}] = signal(${3:0});',
-    imports: js('signal'),
-  },
-  {
-    word: 'bs-memo',
-    about: 'A value worked out from others',
-    code: 'const ${1:name} = memo(() => ${2:value});',
-    imports: js('memo'),
-  },
-  {
-    word: 'bs-effect',
-    about: 'Runs again when what it reads changes',
-    code: 'effect(() => {\n  $0\n});',
-    imports: js('effect'),
-  },
-  {
-    word: 'bs-resource',
-    about: 'A value that is loaded',
-    code: 'const [${1:data}] = resource(${2:load});',
-    imports: from('@brishstack/js/async', 'resource'),
-  },
-];
-const WITH_JSX: Word[] = [
-  {
-    word: 'bs-component',
-    about: 'A component',
-    code: 'export function ${1:Name}() {\n  return (\n    <div>\n      $0\n    </div>\n  );\n}',
-    imports: [],
-  },
-  {
-    word: 'bs-for',
-    about: 'Something for each of a list',
-    code: '<For each={${1:items}()}>{(${2:item}) => <li>{${3:item}}</li>}</For>',
-    imports: js('For'),
-  },
-  {
-    word: 'bs-show',
-    about: 'Something that is there or not',
-    code: '<Show when={${1:ready}()}>\n  <p>$0</p>\n</Show>',
-    imports: js('Show'),
-  },
-];
-const WITHOUT_JSX: Word[] = [
-  {
-    word: 'bs-component',
-    about: 'A component',
-    code: 'export function ${1:Name}() {\n  return html`\n    <div>$0</div>\n  `;\n}',
-    imports: from('@brishstack/web/html', 'html'),
-  },
-];
+const RENDERABLE = { name: 'Renderable', local: 'Renderable', type: true };
 
-/** Those of `js`, for a language of VS Code. */
-export const words = (language: string): Word[] => [
-  ...ANYWHERE,
-  ...(language.endsWith('react') ? WITH_JSX : WITHOUT_JSX),
-];
+/** Those of `js` for a language of VS Code. `name` is for a component. */
+export function words(language: string, name: string): Word[] {
+  const jsx = language.endsWith('react');
+  const typed = language.startsWith('typescript');
+  const from = (source: string, ...names: string[]): Needed[] => [
+    { source, names: names.map((each) => ({ name: each, local: each })) },
+  ];
+  const js = (...names: string[]) => from('@brishstack/js', ...names);
+  const withChildren = (...names: string[]): Needed[] => {
+    const value = js(...names);
+    return typed ? value.map((each) => ({ ...each, names: [...each.names, RENDERABLE] })) : value;
+  };
+  const make = (short: string, word: string, about: string, code: string, imports: Needed[]): Word => ({
+    short,
+    word: `bs-${word}`,
+    about,
+    code,
+    imports,
+  });
+
+  const component = (start: string) =>
+    jsx
+      ? `export ${start} \${1:${name}}() {\n  return (\n    <div>\n      $0\n    </div>\n  );\n}`
+      : `export ${start} \${1:${name}}() {\n  return html\`\n    <div>$0</div>\n  \`;\n}`;
+  const html = jsx ? [] : from('@brishstack/web/html', 'html');
+  const event = typed ? '(event: SubmitEvent & { currentTarget: HTMLFormElement })' : '(event)';
+  const all = [
+    make('bsc', 'component', 'A component', component('function'), html),
+    make('bsce', 'component-default', 'A component, as the default export', component('default function'), html),
+    make('bss', 'signal', 'A value that changes', 'const [${1:value}, ${2:setValue}] = signal(${3:0});', js('signal')),
+    make('bsm', 'memo', 'A value worked out from others', 'const ${1:name} = memo(() => ${2:value()});', js('memo')),
+    make('bse', 'effect', 'Runs again when what it reads changes', 'effect(() => {\n  $0\n});', js('effect')),
+    make(
+      'bsr',
+      'resource',
+      'A value that is loaded',
+      'const [${1:data}] = resource(${2:load});',
+      from('@brishstack/js/async', 'resource'),
+    ),
+    make(
+      'bsst',
+      'store',
+      'Many values, with levels',
+      'const [${1:state}, ${2:setState}] = store({ ${3:items: []} });',
+      from('@brishstack/store', 'store'),
+    ),
+    make('bsmo', 'mount', 'Runs when the component is on the page', 'onMount(() => {\n  $0\n});', js('onMount')),
+    make('bscl', 'cleanup', 'Runs when the component leaves', 'onCleanup(() => {\n  $0\n});', js('onCleanup')),
+    make(
+      'bssend',
+      'send',
+      'Reads a form when it is sent',
+      `const \${1:send} = ${event} => {\n  event.preventDefault();\n  const data = new FormData(event.currentTarget);\n  $0\n};`,
+      [],
+    ),
+  ];
+  if (!jsx) return all;
+  const props = typed ? 'props: { ${2:title}: ${3:string}; children?: Renderable }' : 'props';
+  const children = typed ? 'props: { children?: Renderable }' : 'props';
+  return [
+    ...all,
+    make(
+      'bscp',
+      'component-props',
+      'A component with props',
+      `export function \${1:${name}}(${props}) {\n  return (\n    <div>\n      {props.\${2:title}}\n      {props.children}$0\n    </div>\n  );\n}`,
+      typed ? withChildren() : [],
+    ),
+    make(
+      'bsctx',
+      'context',
+      'A value for all components below',
+      `const \${1:Cart} = createContext({ \${2:name}: \${3:''} });\n\nexport function \${1:Cart}Provider(${children}) {\n  return <\${1:Cart}.Provider value={{ \${2:name}: \${3:''} }}>{props.children}</\${1:Cart}.Provider>;\n}\n\nexport const use\${1:Cart} = () => useContext(\${1:Cart});`,
+      withChildren('createContext', 'useContext'),
+    ),
+    make(
+      'bsf',
+      'for',
+      'Something for each of a list',
+      '<For each={${1:items}()}>{(${2:item}) => <li>{${3:item}}</li>}</For>',
+      js('For'),
+    ),
+    make(
+      'bssh',
+      'show',
+      'Something that is there or not',
+      '<Show when={${1:ready}()} fallback={<p>${2:Not yet}</p>}>\n  <p>${3:Ready}</p>\n</Show>',
+      js('Show'),
+    ),
+    make(
+      'bssw',
+      'match',
+      'One of many',
+      '<Switch fallback={<p>${1:None}</p>}>\n  <Match when={${2:first}()}>\n    <p>${3:First}</p>\n  </Match>\n  <Match when={${4:second}()}>\n    <p>${5:Second}</p>\n  </Match>\n</Switch>',
+      js('Match', 'Switch'),
+    ),
+    make(
+      'bsform',
+      'form-plain',
+      'A form, for the function of bssend',
+      '<form onSubmit={${1:send}}>\n  <label>\n    ${2:Name}\n    <input name="${3:name}" required />\n  </label>\n  <button type="submit">${4:Save}</button>\n</form>',
+      [],
+    ),
+  ];
+}
