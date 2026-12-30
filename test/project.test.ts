@@ -13,7 +13,7 @@ test('reads from package.json which of our packages a project has', () => {
     tailwind: true,
   });
   assert.deepEqual(usesOf('{"name":"@brishstack/icons"}'), { ...none, icons: true });
-  assert.equal(usesOf('{"dependencies":{"@brishstack/web":"1"}}').js, true);
+  for (const name of ['js', 'web']) assert.equal(usesOf(`{"dependencies":{"@brishstack/${name}":"1"}}`).js, true);
   assert.equal(join(usesOf('{"dependencies":{"@brishstack/primitives":"1"}}'), '/w', null)?.primitives, true);
   // ui brings css with it.
   assert.deepEqual(usesOf('{"dependencies":{"@brishstack/ui":"1"}}'), { ...none, css: true, ui: true });

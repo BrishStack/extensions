@@ -57,13 +57,24 @@ Inside `` html`…` ``, for projects of `js` without JSX:
 
 ![The list of blocks: Sign in, A table with filters, Settings and more](images/blocks.png)
 
+### Short words: `bs-`
+
+Type `bs-` in a JavaScript or TypeScript file, choose, and press Tab. The code is written out, with its imports.
+
+- `bs-card`, `bs-dialog`, `bs-sign-in`: every block that **Insert a Block** has. Those of `primitives` end in `-primitive`, such as `bs-dialog-primitive`.
+- `bs-signal`, `bs-memo`, `bs-effect`, `bs-resource`, `bs-component`, and `bs-for` and `bs-show` in files with JSX.
+
+![The list after bs-ca, with calendar, card and carousel](images/words.png)
+
+There are no keys set, as they could be taken already. To choose your own, open **Keyboard Shortcuts** in VS Code and look for `BrishStack`.
+
 ## Where it works
 
 Classes and icons: in HTML, JavaScript, TypeScript, JSX, Vue, Svelte, Astro, PHP and Blade, in `class="…"`, `className={…}`, `bx(…)` and `variants(…)`.
 
 Templates: in JavaScript and TypeScript. The colours are in every `html`, `svg` and `mathml` template, whichever package it is from. While a tag in a template is not closed yet, they may be wrong below it, and also after a `<script>` or `<style>` that is on one line with the end of its template.
 
-Components: in JavaScript and TypeScript.
+Components and short words: in JavaScript and TypeScript.
 
 ## Settings
 
@@ -76,6 +87,7 @@ Each part can be switched off.
 | `brishstack.css.mistakes` | on | the lines under misspelt classes |
 | `brishstack.icons.enable` | on | the pictures |
 | `brishstack.ui.enable` | on | the sentence and the link to the guide |
+| `brishstack.words.enable` | on | the short words |
 | `brishstack.js.enable` | on | the list and the lines in templates. The colours stay |
 
 ## Private

@@ -42,7 +42,7 @@ export const blocksOf = (from: From, markdown: string): Guide[] =>
 export const addressOf = ({ from, slug }: { from: From; slug: string }): string =>
   `https://${from === 'primitives' ? from : 'ui'}.brishstack.com/docs/${slug}`;
 
-interface Import {
+interface Import extends Needed {
   /** What stands before the address, without comments. */
   clause: string;
   /** The names in braces, without those of types. */
@@ -146,23 +146,22 @@ export function componentAt(
 /** Whether a name from one address is the same as from the other: a package has all of its parts at its own address too. */
 const same = (a: string, b: string) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
 
-/**
- * What to change so that the example stands at a place, with its imports. Null when it cannot: it has a state of its
- * own, a name in it may mean something else in this file, or the place is among the imports.
- */
-export function fit(text: string, start: number, end: number, { code }: Guide, tab = '  '): Edit[] | null {
-  const { imports, end: top } = readTop(code);
-  const rest = code.slice(top).trim();
-  const [, lines, line] = /^export default \(\) => (?:\(\n([\s\S]*)\n\)|(<.*>));$/.exec(rest) ?? [];
-  const markup = lines?.replace(/^ {2}/gm, '') ?? line;
-  if (!markup) return null;
+export interface Needed {
+  names: { name: string; local: string }[];
+  source: string;
+}
 
+/**
+ * The changes that import what is not there yet, for code at a place. Null when a name may mean something else in this
+ * file, or the place is among the imports.
+ */
+export function importsFor(text: string, start: number, needed: Needed[]): Edit[] | null {
   const there = readTop(text);
   if (start < there.end) return null;
   const below = text.slice(there.end);
   const edits: Edit[] = [];
   let added = '';
-  for (const { names, source } of imports) {
+  for (const { names, source } of needed) {
     const missing: string[] = [];
     for (const { name, local } of names) {
       if (there.imports.some((each) => same(each.source, source) && each.names.some((other) => other.local === local)))
@@ -190,6 +189,22 @@ export function fit(text: string, start: number, end: number, { code }: Guide, t
     if (start < place) return null;
     edits.push({ start: place, end: place, text: (own ? '\n' : '') + added + space });
   }
+  return edits;
+}
+
+/**
+ * What to change so that the example stands at a place, with its imports. Null when it cannot: it has a state of its
+ * own, or its imports do not fit in.
+ */
+export function fit(text: string, start: number, end: number, { code }: Guide, tab = '  '): Edit[] | null {
+  const { imports, end: top } = readTop(code);
+  const rest = code.slice(top).trim();
+  const [, lines, line] = /^export default \(\) => (?:\(\n([\s\S]*)\n\)|(<.*>));$/.exec(rest) ?? [];
+  const markup = lines?.replace(/^ {2}/gm, '') ?? line;
+  if (!markup) return null;
+
+  const edits = importsFor(text, start, imports);
+  if (!edits) return null;
   const indent = /^[ \t]*/.exec(text.slice(text.lastIndexOf('\n', start - 1) + 1, start))?.[0] ?? '';
   const fitted = markup
     .replace(/^(?: {2})+/gm, (spaces) => tab.repeat(spaces.length / 2))

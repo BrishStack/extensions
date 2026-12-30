@@ -13,7 +13,7 @@ const KINDS: [From, string][] = [
   ['primitives', 'Components without a look'],
 ];
 /** These can have markup in their code. */
-const WITH_MARKUP = ['javascript', 'javascriptreact', 'typescriptreact'];
+export const WITH_MARKUP = ['javascript', 'javascriptreact', 'typescriptreact'];
 
 let folder = '';
 let kept: Guide[] | null = null;
@@ -44,9 +44,13 @@ export function startGuides(context: vscode.ExtensionContext, findProject: FindP
   );
 }
 
+/** All that a project can use. */
+export const blocksFor = (project: Project): Guide[] =>
+  guides().filter(({ from, code }) => code && (from === 'primitives' ? project.primitives : project.ui));
+
 /** Asks which one, unless it is named, such as `ui/card`. */
 export async function insertBlock(editor: vscode.TextEditor, project: Project, named?: unknown): Promise<void> {
-  const ready = guides().filter(({ from, code }) => code && (from === 'primitives' ? project.primitives : project.ui));
+  const ready = blocksFor(project);
   const guide =
     typeof named === 'string'
       ? ready.find(({ from, slug }) => `${from}/${slug}` === named)

@@ -12,6 +12,7 @@ import { mistakesIn, type TemplateMistake } from '../../core/templates.ts';
 import { insertBlock as insert, startGuides } from './guides.ts';
 import { LONG, read } from './read.ts';
 import { startTemplates } from './templates.ts';
+import { startWords } from './words.ts';
 
 export type FindProject = (document: vscode.TextDocument) => Project | null;
 
@@ -262,6 +263,7 @@ export function start(context: vscode.ExtensionContext, languages: string[], fin
     }),
     ...startTemplates(find),
     startGuides(context, find),
+    startWords(find),
     mistakes,
     square,
     watcher,

@@ -22,7 +22,7 @@ export function usesOf(packageJson: string): Uses {
   return {
     css: names.has('@brishstack/css') || names.has('@brishstack/ui'),
     icons: names.has('@brishstack/icons'),
-    js: names.has('@brishstack/web'),
+    js: names.has('@brishstack/js') || names.has('@brishstack/web'),
     ui: names.has('@brishstack/ui'),
     primitives: names.has('@brishstack/primitives'),
     tailwind: names.has('tailwindcss'),

@@ -143,6 +143,29 @@ const tests = {
     await ask('workbench.action.revertAndCloseActiveEditor');
   },
 
+  async 'writes out a short word'() {
+    const { document } = await open('project/src/page.tsx');
+    const write = async (word) => {
+      const place = after(document, '</Card.Root>\n');
+      vscode.window.activeTextEditor.selection = new vscode.Selection(place, place);
+      await ask('type', { text: `    ${word}` });
+      await ask('editor.action.triggerSuggest');
+      await new Promise((done) => setTimeout(done, 700));
+      await ask('acceptSelectedSuggestion');
+      return until(`what ${word} stands for`, () => !document.getText().includes(word) && document.getText());
+    };
+    const has = (text) => until(text, () => document.getText().includes(text));
+    await write('bs-badg');
+    await has("import { Badge } from '@brishstack/ui/badge';");
+    await has('    <Badge');
+    await ask('workbench.action.files.revert');
+    const text = await write('bs-signal');
+    assert.ok(text.includes("card';\nimport { signal } from '@brishstack/js';\n"), text);
+    assert.ok(text.includes('    const [value, setValue] = signal(0);'), text);
+    await ask('workbench.action.files.revert');
+    assert.ok(!(await labels(document, '<Card')).some((label) => String(label).startsWith('bs-')));
+  },
+
   async 'sorts on command only'() {
     const editor = await open('project/src/page.html');
     await ask('brishstack.sortClasses');
