@@ -110,4 +110,4 @@ It sends nothing anywhere, and never runs code of your project. It only reads fi
 
 ## More from BrishStack
 
-[BrishStack Theme](https://marketplace.visualstudio.com/items?itemName=brishstack.brishstack-theme): three calm themes, each in dark and light.
+[BrishStack Themes](https://marketplace.visualstudio.com/items?itemName=brishstack.brishstack-themes): three calm themes, each in dark and light.
