@@ -1,0 +1,36 @@
+name: Publish
+
+# A tag such as vscode-v0.1.0 tests and packages the extension on each system, waits for approval in the
+# `marketplace` environment, then publishes it as a pre-release. The Marketplace trusts this file by name, so no
+# token is stored.
+on:
+  push:
+    tags: ['vscode-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v7
+        with:
+          name: extension
+          path: vscode
+      - name: The tag must be the version in package.json
+        run: test "$GITHUB_REF_NAME" = "vscode-v$(node -p "require('./vscode/package.json').version")"
+      # Without the packages beside this repository: only the program that publishes is needed.
+      - run: npx --yes "@vscode/vsce@$(node -p "require('./package-lock.json').packages['node_modules/@vscode/vsce'].version")" publish --oidc --pre-release --skip-duplicate --packagePath "vscode/brishstack-${GITHUB_REF_NAME#vscode-v}.vsix"

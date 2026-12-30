@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node vscode/build.mjs",
-    "package": "npm run build && cd vscode && vsce package --no-dependencies",
+    "package": "npm run build && cd vscode && vsce package --pre-release --no-dependencies --baseContentUrl https://github.com/BrishStack/extensions/blob/HEAD/vscode --baseImagesUrl https://github.com/BrishStack/extensions/raw/HEAD/vscode",
     "check": "biome check --error-on-warnings .",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts",

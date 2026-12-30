@@ -4,6 +4,8 @@ BrishStack inside your editor: suggestions, previews, checks and quick fixes for
 
 One extension for all of them. It looks at your `package.json` and turns on only the parts for what it finds. In any other project it does nothing.
 
+![The list of suggestions after hover:bg-, with a square in each colour, the project's own first](images/suggestions.png)
+
 ## What it does
 
 | Library | Help | |
@@ -24,11 +26,17 @@ What your editor already knows from TypeScript, such as the props of a component
 - **Misspelt classes** get a line under them, and a quick fix: `flexx` → `flex`. Classes of your own are left alone.
 - **Sort Classes**, a command. It sorts what is selected, or the whole file. It never runs by itself. A list with code in it stays as it is.
 
+![A box with the CSS of the class hover:bg-honey](images/css.png)
+
+![A line under flexx, and the quick fix: Change to "flex"](images/mistake.png)
+
 It reads your colours and classes from the stylesheet that has `@import "@brishstack/css"`, and learns new ones when you save it. With more than one, it takes the nearest to your file.
 
 ### Icons: `@brishstack/icons`
 
 - **A picture of the icon** when you point at its name, and beside the names in the list for `<bs-icon name="">`.
+
+![The icon shopping-bag, drawn above its name](images/icon.png)
 
 ## Where it works
 
