@@ -4,7 +4,7 @@ BrishStack inside your editor: suggestions, previews, checks and quick fixes for
 
 One extension for all of them. It looks at your `package.json` and turns on only the parts for what it finds. In any other project it does nothing but colour `html` templates.
 
-> **This is an early preview.** The BrishStack libraries are not on npm yet. They come with the first public alpha, and so do the websites that the links to the guides of components open.
+> **This is an early preview.** The BrishStack libraries are on npm since 31 December 2026, as `0.1`. Until `1.0.0`, names in them can still change.
 
 ![The list of suggestions after hover:bg-, with a square in each colour, the project's own first](images/suggestions.png)
 
