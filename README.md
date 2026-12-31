@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/BrishStack/extensions/main/logo/brishstack.svg" alt="" width="72" height="72">
+
 # BrishStack for code editors
 
 BrishStack inside your code editor: suggestions, previews, checks and quick fixes for the BrishStack libraries that your project uses.
