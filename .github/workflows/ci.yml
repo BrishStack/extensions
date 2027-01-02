@@ -33,7 +33,7 @@ jobs:
           cache: npm
       - name: Read and build the BrishStack packages beside this repository
         run: |
-          for repo in js css icons ui primitives docs; do
+          for repo in js css icons ui primitives editor docs; do
             git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
           done
           # Of the others only the guides are read.

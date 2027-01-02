@@ -17,6 +17,7 @@ One extension for all of them. It looks at your `package.json` and turns on only
 | `js` | Colours, suggestions and mistakes inside `html` templates | works now |
 | `ui`, `primitives` | Guides when you point at a component, and ready blocks to insert | works now |
 | `router` | From a link to its page | works now |
+| `editor` | Guides when you point at `Editor`, `block` and the others | works now |
 | `press` | Help with page settings and code blocks in guides | works now |
 
 What your editor already knows from TypeScript, such as the props of a component, is not done twice.
@@ -59,6 +60,10 @@ Inside `` html`…` ``, for projects of `js` without JSX:
 ![The name Button with a sentence about it and a link to its guide](images/guide.png)
 
 ![The list of blocks: Sign in, A table with filters, Settings and more](images/blocks.png)
+
+### Text editor: `@brishstack/editor`
+
+- **What a name is for**, such as `Editor`, `block` or `renderHtml`, in one sentence with a link to its guide, when you point at it. `<Editor>` leads to the guide of your framework. This works in JavaScript and TypeScript files, also for React, Preact, Solid and Angular, but not inside `.vue` and `.svelte` files yet.
 
 ### Links: `@brishstack/router`
 

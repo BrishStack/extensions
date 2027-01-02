@@ -1,6 +1,8 @@
-// The guides of `ui` and `primitives`: which one belongs to a component, and their examples as blocks to insert.
+// The guides of `ui`, `primitives` and `editor`: which one belongs to a name, and the examples of the first two as blocks
+// to insert.
 
-export type From = 'ui' | 'primitives' | 'blocks' | 'layouts';
+type Package = 'ui' | 'primitives' | 'editor';
+export type From = Package | 'blocks' | 'layouts';
 
 export interface Guide {
   from: From;
@@ -40,7 +42,7 @@ export const blocksOf = (from: From, markdown: string): Guide[] =>
     });
 
 export const addressOf = ({ from, slug }: { from: From; slug: string }): string =>
-  `https://${from === 'primitives' ? from : 'ui'}.brishstack.com/docs/${slug}`;
+  `https://${from === 'blocks' || from === 'layouts' ? 'ui' : from}.brishstack.com/docs/${slug}`;
 
 interface Import extends Needed {
   /** What stands before the address, without comments. */
@@ -107,7 +109,7 @@ function readTop(text: string): { imports: Import[]; end: number } {
   }
 }
 
-const OURS = /^@brishstack\/(ui|primitives)(?:\/([\w-]+))?$/;
+const OURS = /^@brishstack\/(ui|primitives|editor)(?:\/([\w-]+))?$/;
 
 /** Names that are not the name of their guide. */
 const PARTS: Record<string, string> = {
@@ -117,11 +119,45 @@ const PARTS: Record<string, string> = {
   'range-calendar': 'calendar',
 };
 
+/** What the editor has besides its commands, and the guide that tells about it. Null: no guide fits in one sentence. */
+const EDITOR: Record<string, string | null> = {
+  createEditor: 'plain-page',
+  mountEditor: 'plain-page',
+  block: 'own-blocks',
+  mark: 'own-blocks',
+  BlockProps: 'own-blocks',
+  BlockKind: 'own-blocks',
+  MarkKind: 'own-blocks',
+  Shape: 'own-blocks',
+  DataOf: 'own-blocks',
+  Block: 'document',
+  EditorDocument: 'document',
+  Mark: 'document',
+  renderHtml: 'server',
+  checkDocument: 'server',
+  CheckOptions: 'server',
+  Problem: 'server',
+  isSafeAddress: 'server',
+  Upload: 'files',
+  Uploaded: 'files',
+  Site: 'files',
+  SITES: 'files',
+  LABELS: null,
+  Labels: null,
+};
+/** `<Editor>` is told about in the guide of its library. */
+function editorGuide(name: string, path: string | undefined): string | null {
+  if (path === 'ime') return null;
+  if (name === 'Editor' || name === 'EditorProps')
+    return path === 'core' || path === 'dom' ? 'plain-page' : (path ?? 'brishstack');
+  return Object.hasOwn(EDITOR, name) ? (EDITOR[name] as string | null) : 'commands';
+}
+
 /** The component whose name is at a place, by where the file has it from. */
 export function componentAt(
   text: string,
   offset: number,
-): { from: 'ui' | 'primitives'; slug: string; start: number; end: number } | null {
+): { from: Package; slug: string; start: number; end: number } | null {
   if (!text.includes('@brishstack/')) return null;
   // `Card.Title` as a whole.
   const start = offset - (/[\w$.]{0,200}$/.exec(text.slice(Math.max(0, offset - 200), offset))?.[0].length ?? 0);
@@ -134,11 +170,16 @@ export function componentAt(
     const [, from, slug] = OURS.exec(source) ?? [];
     const name = from && names.find((each) => each.local === local)?.name;
     if (!name) continue;
+    const end = start + path.length;
+    if (from === 'editor') {
+      const guide = editorGuide(name, slug);
+      return guide ? { from, slug: guide, start, end } : null;
+    }
     const own = name
       .replace(/^create(?=[A-Z])/, '')
       .replace(/(?<=[a-z\d])(?=[A-Z])/g, '-')
       .toLowerCase();
-    return { from: from as 'ui' | 'primitives', slug: slug ?? PARTS[own] ?? own, start, end: start + path.length };
+    return { from: from as Package, slug: slug ?? PARTS[own] ?? own, start, end };
   }
   return null;
 }

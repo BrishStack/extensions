@@ -60,6 +60,32 @@ test('knows the component at a place by its import', () => {
   assert.equal(found("import { Card } from '@brishstack/ui-kit/card';\n<Ca|rd>"), null);
 });
 
+test('knows the names of the editor, from each library', () => {
+  const from = (path: string, name: string) =>
+    found(`import { ${name} } from '@brishstack/editor${path}';\nx(${name}|)`);
+  assert.equal(from('', 'Editor'), 'editor/brishstack');
+  assert.equal(from('/react', 'Editor'), 'editor/react');
+  assert.equal(from('/core', 'Editor'), 'editor/plain-page');
+  assert.equal(from('/vue', 'block'), 'editor/own-blocks');
+  assert.equal(from('/html', 'renderHtml'), 'editor/server');
+  assert.equal(from('/solid', 'toggleMark'), 'editor/commands');
+  assert.equal(from('', 'Upload'), 'editor/files');
+  assert.equal(from('', 'Labels'), null);
+  assert.equal(from('/ime', 'ime'), null);
+  const guides = allGuides().filter((each) => each.from === 'editor');
+  const index = (path: string) => readFileSync(new URL(`../../editor/src/${path}/index.ts`, import.meta.url), 'utf8');
+  for (const [, list] of index('core').matchAll(/^export \{([^}]*)\}/gm))
+    for (const each of (list as string).split(',')) {
+      const name = each.trim().replace(/^type /, '');
+      if (!name) continue;
+      const slug = from('/core', name)?.slice(7);
+      assert.ok(
+        guides.some((guide) => guide.slug === slug && guide.about && !guide.code),
+        `${name}: ${slug}`,
+      );
+    }
+});
+
 test('fits an example in at a place, and imports what is missing', () => {
   const [text, offset] = at(
     "import { x } from 'y';\nimport './z.css';\n\nconst a = (\n    <div>\n      |\n    </div>\n);\n",

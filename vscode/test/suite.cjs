@@ -119,6 +119,15 @@ const tests = {
     assert.doesNotMatch(await hover(document, 'Root>Ca'), /Guide of/);
   },
 
+  async 'links a name of the editor to its guide'() {
+    const { document } = await open('project/src/write.tsx');
+    assert.match(
+      await hover(document, '=> <Edi'),
+      /A block editor for a React app\. \[Guide of React\]\(https:\/\/editor\.brishstack\.com\/docs\/react\)/,
+    );
+    assert.match(await hover(document, 'html = render'), /editor\.brishstack\.com\/docs\/server\)/);
+  },
+
   async 'inserts a block with its imports, in one step'() {
     const editor = await open('project/src/page.tsx');
     const { document } = editor;

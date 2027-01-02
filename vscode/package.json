@@ -1,7 +1,7 @@
 {
   "name": "brishstack",
   "displayName": "BrishStack",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "preview": true,
   "description": "BrishStack inside your editor: suggestions, previews, checks and quick fixes for the BrishStack libraries that your project uses.",
   "publisher": "brishstack",
@@ -118,7 +118,7 @@
         "brishstack.ui.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show the guide of a component of `@brishstack/ui` or `@brishstack/primitives` when pointing at it."
+          "markdownDescription": "Show the guide of a component of `@brishstack/ui` or `@brishstack/primitives`, or of a name of `@brishstack/editor`, when pointing at it."
         },
         "brishstack.words.enable": {
           "type": "boolean",

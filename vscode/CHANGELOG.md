@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Guides of `@brishstack/editor` when you point at one of its names, such as `Editor`, `block` or `renderHtml`.
+
 ## 0.1.1
 
 The icon has the same size and place as the icon of BrishStack Themes. The extension is the same.

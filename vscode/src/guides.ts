@@ -1,4 +1,4 @@
-// The guide of a component when pointing at it, and the command that inserts a block.
+// The guide of a component, or of a name of the editor, when pointing at it, and the command that inserts a block.
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 import { addressOf, componentAt, type From, fit, type Guide } from '../../core/guides.ts';
