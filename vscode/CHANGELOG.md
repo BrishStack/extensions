@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2
+## 0.1.3
 
 Guides of `@brishstack/editor` 0.2 when you point at one of its names, such as `Editor`, `block`, `renderHtml` or `addRow` for tables.
 

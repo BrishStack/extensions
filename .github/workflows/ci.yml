@@ -1,13 +1,11 @@
 name: CI
 
-# The guides are read from `ui`, `primitives` and `docs`. `css`, `icons` and `js` are not on npm yet, so they are read and
-# built beside this repository too: take that away when they are.
-# Until those are public it can only fail, so it runs by hand and before a release only, and
-# quick.yml checks each push. Then take that file away and add again:
-#   pull_request:
-#   push:
-#     branches: [main]
+# The guides are read from `ui`, `primitives`, `editor` and `docs`, and the names of the icons from `icons`, beside this
+# repository.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
   workflow_call:
 
@@ -31,14 +29,10 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - name: Read and build the BrishStack packages beside this repository
+      - name: Read the BrishStack packages beside this repository
         run: |
-          for repo in js css icons ui primitives editor docs; do
+          for repo in icons ui primitives editor docs; do
             git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
-          done
-          # Of the others only the guides are read.
-          for repo in js css icons; do
-            (cd "../$repo" && npm ci && npm run build)
           done
       - run: npm ci
       - run: npm run check
