@@ -2,7 +2,7 @@
 
 ## 0.1.2
 
-Guides of `@brishstack/editor` when you point at one of its names, such as `Editor`, `block` or `renderHtml`.
+Guides of `@brishstack/editor` 0.2 when you point at one of its names, such as `Editor`, `block`, `renderHtml` or `addRow` for tables.
 
 ## 0.1.1
 
